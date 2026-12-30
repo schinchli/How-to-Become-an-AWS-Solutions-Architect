@@ -2,8 +2,8 @@
 
 [![AWS](https://img.shields.io/badge/AWS-IAM-FF9900?logo=amazon-aws)](https://aws.amazon.com/iam/)
 [![Service](https://img.shields.io/badge/Service-Identity%20%26%20Access-blue)](https://docs.aws.amazon.com/IAM/latest/UserGuide/)
-[![Difficulty](https://img.shields.io/badge/Difficulty-Beginner-brightgreen)]()
-[![Duration](https://img.shields.io/badge/Duration-10%20mins-lightgrey)]()
+![Difficulty](https://img.shields.io/badge/Difficulty-Beginner-brightgreen)
+![Duration](https://img.shields.io/badge/Duration-10%20mins-lightgrey)
 
 > **Architecting on AWS** - Hands-on Lab Series
 > **Level:** Beginner | **Time:** 10 minutes | **Cost:** Free (IAM has no charges)
@@ -17,7 +17,7 @@
 
 **In a hurry?** Jump to [Do the Lab](#do-the-lab-10-minutes): one command to deploy with CloudFormation or Terraform, one to check, one to clean up.
 
-**Learning path: step 1 of 4** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 1 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|
@@ -488,7 +488,7 @@ aws iam list-users --query 'Users[?starts_with(UserName,`lab1-`)].UserName'   # 
 |-------|------|
 | **Least Privileged Permissions for Service Actions** | [aws.amazon.com/blogs/security/how-to-define-least-privileged-permissions-for-actions-called-by-aws-services/](https://aws.amazon.com/blogs/security/how-to-define-least-privileged-permissions-for-actions-called-by-aws-services/) |
 
-### Additional Resources
+### IAM Tools and Reference Pages
 
 | Resource | Link |
 |----------|------|
@@ -518,7 +518,7 @@ aws iam list-users --query 'Users[?starts_with(UserName,`lab1-`)].UserName'   # 
 6. **Enable MFA** on all accounts, especially root
 7. **Use aws:CalledVia** to enforce Infrastructure as Code access patterns
 
-### Additional Resources
+### Files in This Lab
 
 | File | Description |
 |------|-------------|

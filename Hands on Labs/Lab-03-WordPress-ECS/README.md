@@ -3,8 +3,8 @@
 [![AWS](https://img.shields.io/badge/AWS-Containers-FF9900?logo=amazon-aws)](https://aws.amazon.com/ecs/)
 [![ECS](https://img.shields.io/badge/Service-ECS%20Fargate-blue)](https://aws.amazon.com/fargate/)
 [![ALB](https://img.shields.io/badge/Service-Application%20Load%20Balancer-green)](https://aws.amazon.com/elasticloadbalancing/)
-[![Difficulty](https://img.shields.io/badge/Difficulty-Intermediate-yellow)]()
-[![Duration](https://img.shields.io/badge/Duration-20%20mins-lightgrey)]()
+![Difficulty](https://img.shields.io/badge/Difficulty-Intermediate-yellow)
+![Duration](https://img.shields.io/badge/Duration-20%20mins-lightgrey)
 
 > **Architecting on AWS** - Hands-on Lab Series
 > **Level:** Intermediate | **Time:** 20 minutes | **Cost:** about 5 US cents an hour while it runs. Delete it when you finish.
@@ -19,7 +19,7 @@ Run WordPress in containers on AWS without managing a single server. In this han
 - How two security groups let the internet reach the load balancer but never the container
 - How ECS injects a Secrets Manager secret into a container, and which IAM role does the reading
 
-**Learning path: step 3 of 4** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 3 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|

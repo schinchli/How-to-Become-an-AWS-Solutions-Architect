@@ -1,10 +1,10 @@
-# Build a Serverless CRUD App on AWS: Hands-On Lab with Lambda, API Gateway, DynamoDB and Cognito
+# Build a Serverless CRUD App on AWS with Lambda and DynamoDB: Lab
 
 [![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?logo=amazon-aws)](https://aws.amazon.com/serverless/)
 [![CDK](https://img.shields.io/badge/CDK-TypeScript-blue)](https://aws.amazon.com/cdk/)
 [![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev/)
-[![Difficulty](https://img.shields.io/badge/Difficulty-Intermediate-yellow)]()
-[![Duration](https://img.shields.io/badge/Duration-30%20mins-lightgrey)]()
+![Difficulty](https://img.shields.io/badge/Difficulty-Intermediate-yellow)
+![Duration](https://img.shields.io/badge/Duration-30%20mins-lightgrey)
 
 > **Architecting on AWS** - Hands-on Lab Series
 > **Level:** Intermediate | **Time:** 30 minutes | **Cost:** a few cents for an hour of testing. The web ACL is the one fixed charge (about 7 US dollars a month if left running), so delete the lab when you finish.
@@ -19,7 +19,7 @@ Deploy a complete serverless notes application (KatalystHQ) with one script: a R
 - How to keep both S3 buckets private: origin access control for the site, presigned links for the audio
 - How AWS CDK turns about 300 lines of TypeScript into more than 60 CloudFormation resources
 
-**Learning path: step 4 of 4** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 4 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|

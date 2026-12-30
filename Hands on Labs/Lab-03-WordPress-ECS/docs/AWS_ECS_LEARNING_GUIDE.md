@@ -355,7 +355,7 @@ Example:
 Security Layers:
 1. Internet Gateway (public access control)
 2. Security Groups (instance-level firewall)
-3. Network ACLs (YOUR_SUBNET_ID firewall)
+3. Network ACLs (subnet-level firewall)
 4. Application-level security
 ```
 

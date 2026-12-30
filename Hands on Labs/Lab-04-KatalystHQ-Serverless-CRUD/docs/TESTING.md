@@ -500,7 +500,7 @@ aws cloudwatch get-metric-statistics \
 - [ ] Modal opens and closes
 - [ ] Audio player controls work
 
-### Security Testing
+### Security Checklist
 
 - [ ] Unauthenticated users redirected to login
 - [ ] Users can only see their own notes
@@ -510,7 +510,7 @@ aws cloudwatch get-metric-statistics \
 - [ ] Rate limiting works
 - [ ] HTTPS enforced
 
-### Performance Testing
+### Performance Checklist
 
 - [ ] Page loads in < 3 seconds
 - [ ] API responses in < 1 second

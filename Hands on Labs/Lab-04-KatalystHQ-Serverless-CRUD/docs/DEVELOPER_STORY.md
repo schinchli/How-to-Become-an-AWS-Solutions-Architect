@@ -26,10 +26,10 @@ You need to build a notes app. Simple CRUD, user auth, maybe some AI features.
 
 ## Act 1: The Frontend Problem
 
-### The Ask
+### Frontend: The Ask
 "We need a React app accessible globally with sub-second load times."
 
-### The Naive Solution
+### Frontend: The Naive Solution
 ```bash
 # Host on EC2
 ec2-instance → nginx → React build files
@@ -42,7 +42,7 @@ ec2-instance → nginx → React build files
 - Server maintenance
 - $10/month minimum
 
-### The Serverless Solution
+### Frontend: The Serverless Solution
 
 **Enter S3 + CloudFront**
 
@@ -80,10 +80,10 @@ const distribution = new cloudfront.Distribution(this, 'CDN', {
 
 ## Act 2: The Authentication Problem
 
-### The Ask
+### Authentication: The Ask
 "Users need to sign up, log in, and access only their notes."
 
-### The Naive Solution
+### Authentication: The Naive Solution
 ```javascript
 // Roll your own auth
 app.post('/signup', async (req, res) => {
@@ -103,7 +103,7 @@ app.post('/signup', async (req, res) => {
 - Compliance headaches (GDPR, SOC2)
 - Session storage and management
 
-### The Serverless Solution
+### Authentication: The Serverless Solution
 
 **Enter Cognito**
 
@@ -145,10 +145,10 @@ import { Authenticator } from '@aws-amplify/ui-react';
 
 ## Act 3: The API Problem
 
-### The Ask
+### API: The Ask
 "We need a REST API that only authenticated users can access."
 
-### The Naive Solution
+### API: The Naive Solution
 ```javascript
 // Express on EC2
 app.use(async (req, res, next) => {
@@ -172,7 +172,7 @@ app.post('/notes', async (req, res) => {
 - Rate limiting
 - API versioning
 
-### The Serverless Solution
+### API: The Serverless Solution
 
 **Enter API Gateway + Lambda**
 
@@ -233,10 +233,10 @@ exports.handler = async (event) => {
 
 ## Act 4: The Database Problem
 
-### The Ask
+### Database: The Ask
 "Store notes with fast reads/writes and automatic scaling."
 
-### The Naive Solution
+### Database: The Naive Solution
 ```sql
 -- MySQL on RDS
 CREATE TABLE notes (
@@ -258,7 +258,7 @@ CREATE TABLE notes (
 - Connection pooling (Lambda cold starts)
 - Backup management
 
-### The Serverless Solution
+### Database: The Serverless Solution
 
 **Enter DynamoDB**
 
@@ -305,10 +305,10 @@ const result = await dynamodb.query({
 
 ## Act 5: The AI Features Problem
 
-### The Ask
+### AI Features: The Ask
 "Add text-to-speech. Users want to hear their notes."
 
-### The Naive Solution
+### AI Features: The Naive Solution
 ```javascript
 // Use third-party API
 const response = await fetch('https://tts-api.com/synthesize', {
@@ -327,7 +327,7 @@ const audioBuffer = await response.buffer();
 - Audio storage solution needed
 - Serving audio files (bandwidth costs)
 
-### The Serverless Solution
+### AI Features: The Serverless Solution
 
 **Enter Amazon Polly + S3**
 
@@ -398,10 +398,10 @@ exports.handler = async (event) => {
 
 ## Act 6: The Security Problem
 
-### The Ask
+### Security: The Ask
 "Protect against attacks, rate limiting, and ensure least privilege."
 
-### The Naive Solution
+### Security: The Naive Solution
 ```javascript
 // Manual rate limiting
 const rateLimiter = new Map();
@@ -431,7 +431,7 @@ app.use((req, res, next) => {
 - DDoS protection
 - OWASP Top 10 compliance
 
-### The Serverless Solution
+### Security: The Serverless Solution
 
 **Enter WAF + IAM**
 
@@ -498,10 +498,10 @@ crudLambda.addToRolePolicy(new iam.PolicyStatement({
 
 ## Act 7: The Deployment Problem
 
-### The Ask
+### Deployment: The Ask
 "Deploy everything. Make it repeatable. No manual console clicking."
 
-### The Naive Solution
+### Deployment: The Naive Solution
 ```bash
 # Manual steps (error-prone)
 1. Create S3 bucket in console
@@ -523,7 +523,7 @@ crudLambda.addToRolePolicy(new iam.PolicyStatement({
 - No version control
 - Disaster recovery nightmare
 
-### The Serverless Solution
+### Deployment: The Serverless Solution
 
 **Enter AWS CDK**
 

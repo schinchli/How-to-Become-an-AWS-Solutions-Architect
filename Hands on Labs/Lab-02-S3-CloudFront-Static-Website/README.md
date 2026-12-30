@@ -1,15 +1,15 @@
-# Host a Static Website on AWS S3 and CloudFront: Hands-On Lab with CloudFormation and Terraform
+# Host a Static Website on AWS S3 and CloudFront: Hands-On Lab
 
 [![AWS](https://img.shields.io/badge/AWS-Storage%20%26%20CDN-FF9900?logo=amazon-aws)](https://aws.amazon.com/s3/)
 [![S3](https://img.shields.io/badge/Service-S3-green)](https://aws.amazon.com/s3/)
 [![CloudFront](https://img.shields.io/badge/Service-CloudFront-blue)](https://aws.amazon.com/cloudfront/)
-[![Difficulty](https://img.shields.io/badge/Difficulty-Beginner-brightgreen)]()
-[![Duration](https://img.shields.io/badge/Duration-15%20mins-lightgrey)]()
+![Difficulty](https://img.shields.io/badge/Difficulty-Beginner-brightgreen)
+![Duration](https://img.shields.io/badge/Duration-15%20mins-lightgrey)
 
 > **Architecting on AWS** - Hands-on Lab Series
 > **Level:** Beginner | **Time:** 15 minutes | **Cost:** ~$0.02-0.05/month
 
-**Learning path: step 2 of 4** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 2 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|
