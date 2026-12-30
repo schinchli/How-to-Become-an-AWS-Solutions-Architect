@@ -2,40 +2,11 @@
 
 **Learn AWS architecture by deploying it.** Four hands-on labs (IAM, S3 and CloudFront, ECS Fargate, serverless), a free six-part SAA-C03 video course, and a guided start with Amazon Bedrock and agentic AI. Every lab has infrastructure as code, a diagram and cleanup steps.
 
-**Jump to:** [SAA-C03 videos](#watch-the-video-series-saa-c03-exam-prep) · [Learning path](#learning-path-watch-then-build) · [Labs](#available-labs) · [Generative AI](#generative-ai-on-aws) · [Agentic AI](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) · [FAQ](#frequently-asked-questions)
+**Jump to:** [Labs](#available-labs) · [Learning path](#learning-path-watch-then-build) · [SAA-C03 videos](#watch-the-video-series-saa-c03-exam-prep) · [Generative AI videos](#generative-ai-on-aws) · [Agentic AI videos](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) · [FAQ](#frequently-asked-questions)
 
 [![AWS](https://img.shields.io/badge/AWS-Solutions%20Architecture-FF9900?logo=amazon-aws)](https://aws.amazon.com/architecture/)
 [![Well-Architected](https://img.shields.io/badge/AWS-Well--Architected-blue)](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-
----
-
-## Watch the Video Series (SAA-C03 Exam Prep)
-
-Six free sessions, recorded live by AWS User Group Indore. Read the question under each thumbnail. If you cannot answer it in one sentence, that is the video to watch next.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/wkTnMNkhFQc/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 1: IAM and account security"></a><br><b>Week 1</b> · 74 min<br><b><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">▶ IAM and account security</a></b><br>One explicit Deny can sink a request that ten policies allow. Do you know why?</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/F8ZDbHkEUS0/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 2: VPC networking: subnets, NAT and security groups"></a><br><b>Week 2</b> · 66 min<br><b><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA">▶ VPC networking: subnets, NAT and security groups</a></b><br>What makes a subnet public? Hint: it is not the name.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/BxQ3jcuj8RU/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 3: Transit Gateway, Direct Connect and EC2"></a><br><b>Week 3</b> · 77 min<br><b><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA">▶ Transit Gateway, Direct Connect and EC2</a></b><br>Spot, Savings Plans or Reserved: which one is the cheapest right answer?</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/1BiA0fMYKN0/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 4: S3 vs EBS vs EFS storage"></a><br><b>Week 4</b> · 58 min<br><b><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">▶ S3 vs EBS vs EFS storage</a></b><br>User uploads, an OS disk, shared files: three needs, three services. Match them.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/PjY-Js7ByrI/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ"></a><br><b>Week 5</b> · 62 min<br><b><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">▶ Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b><br>Multi-AZ or a read replica? One survives an outage, the other scales reads.</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/vgCEvdXQ4ZQ/maxresdefault.jpg" width="100%" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 6: ECS vs EKS vs Fargate and CloudFormation"></a><br><b>Week 6</b> · 55 min<br><b><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">▶ ECS vs EKS vs Fargate and CloudFormation</a></b><br>Small team, no Kubernetes experience, needs containers. ECS or EKS?</td>
-</tr>
-</table>
-
-**Only have a few minutes?** Jump straight to one of these moments:
-
-- [▶ 18:58 in Week 1: implicit deny vs explicit deny](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=1138s)
-- [▶ 21:06 in Week 1: IAM roles and temporary credentials](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=1266s)
-- [▶ 19:00 in Week 4: a live Amazon S3 console demo](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA&t=1140s)
-
-[▶ Play the whole series on YouTube](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA)
 
 ---
 
@@ -44,74 +15,6 @@ Six free sessions, recorded live by AWS User Group Indore. Read the question und
 This is a hands-on learning path for developers, DevOps engineers, and cloud professionals preparing for the **AWS Solutions Architect Associate** exam or building production-ready AWS skills.
 
 Each lab implements **real-world AWS patterns** aligned with the [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html).
-
----
-
-## Learning Path: Watch, Then Build
-
-Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video series](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA) explains the theory; the lab beside it makes you use it.
-
-| Step | Watch | Then build |
-|------|-------|-----------|
-| 1 | [Week 1: IAM and account security](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA) | [Lab 1: IAM users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) |
-| 2 | [Week 4: S3, EBS and EFS storage](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA) | [Lab 2: static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) |
-| 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) |
-| 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
-
-The labs run in the order 1 to 4, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
-
----
-
-## Generative AI on AWS
-
-Solutions architects are now expected to design generative AI workloads too. These three videos take you from "what is Bedrock?" to a working app. The **[Generative AI on AWS section](Generative%20AI%20on%20AWS/README.md)** is the home for this content and grows as new material is added.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/maxresdefault.jpg" width="100%" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a><br><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">▶ A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b><br>50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a><br><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">▶ Workshop: building a content summarizer using Amazon Bedrock</a></b><br>75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a><br><b><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ">▶ Amazon Bedrock for beginners: from first prompt to AI agent</a></b><br>45 min · <i>AWS Developers</i><br>One API call becomes a RAG app, then an agent, in a single sitting.</td>
-<td width="50%" valign="middle" align="center"><b><a href="#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore">Next: Agentic AI on AWS →</a></b><br>Six videos on Strands Agents, MCP and Amazon Bedrock AgentCore. The first takes 11 minutes.</td>
-</tr>
-</table>
-
-**[Open the Generative AI on AWS learning path →](Generative%20AI%20on%20AWS/README.md)**
-
----
-
-## Agentic AI on AWS: Strands Agents, MCP and Amazon Bedrock AgentCore
-
-A chatbot answers. An agent decides what to do next, calls tools and finishes the job. Watch these in order: the first is only 11 minutes long.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=TD2ihEBkdkY"><img src="https://img.youtube.com/vi/TD2ihEBkdkY/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Building intelligent agents with Strands: a hands-on guide"></a><br><b><a href="https://www.youtube.com/watch?v=TD2ihEBkdkY">▶ Building intelligent agents with Strands: a hands-on guide</a></b><br>11 min · <i>AWS Developers</i><br>Start here. The shortest route from nothing to an agent that uses tools.</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=CFN8zMaUjls"><img src="https://img.youtube.com/vi/CFN8zMaUjls/maxresdefault.jpg" width="100%" alt="Watch on YouTube: MCP explained: what everyone should know about Model Context Protocol"></a><br><b><a href="https://www.youtube.com/watch?v=CFN8zMaUjls">▶ MCP explained: what everyone should know about Model Context Protocol</a></b><br>30 min · <i>Amazon Web Services</i><br>How does an agent plug into your tools without custom code for each one?</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=usFIb9aEd1U"><img src="https://img.youtube.com/vi/usFIb9aEd1U/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Amazon Bedrock AgentCore: deploy and operate AI agents in minutes"></a><br><b><a href="https://www.youtube.com/watch?v=usFIb9aEd1U">▶ Amazon Bedrock AgentCore: deploy and operate AI agents in minutes</a></b><br>7 min · <i>Amazon Web Services</i><br>Your agent works on your laptop. What does it still need for production?</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=N7FGbBq1mI4"><img src="https://img.youtube.com/vi/N7FGbBq1mI4/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Deploy any AI agent to production with Amazon Bedrock AgentCore"></a><br><b><a href="https://www.youtube.com/watch?v=N7FGbBq1mI4">▶ Deploy any AI agent to production with Amazon Bedrock AgentCore</a></b><br>16 min · <i>AWS Developers</i><br>CrewAI, LangChain or Strands: one way to ship them all.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=j2wYT6jqXZY"><img src="https://img.youtube.com/vi/j2wYT6jqXZY/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Beginner-friendly Amazon Bedrock AgentCore and Strands Agents tutorial"></a><br><b><a href="https://www.youtube.com/watch?v=j2wYT6jqXZY">▶ Beginner-friendly Amazon Bedrock AgentCore and Strands Agents tutorial</a></b><br>44 min · <i>AWS Developers</i><br>Build the agent and deploy it, start to finish.</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=wzIQDPFQx30"><img src="https://img.youtube.com/vi/wzIQDPFQx30/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Building your first production-ready AI agent with Amazon Bedrock AgentCore"></a><br><b><a href="https://www.youtube.com/watch?v=wzIQDPFQx30">▶ Building your first production-ready AI agent with Amazon Bedrock AgentCore</a></b><br>61 min · <i>AWS Events</i><br>A customer support agent gains tools, memory, identity and monitoring, one piece at a time.</td>
-</tr>
-</table>
-
-**Which AWS building block solves which problem?**
-
-| Your question | AWS building block |
-|---|---|
-| How do I write the agent? | [Strands Agents](https://strandsagents.com/), an open source toolkit |
-| Where does it run? | [AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html), serverless hosting for agents and tools |
-| How does it reach my tools and APIs? | [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html), one secure entry point |
-| How does it remember the last conversation? | [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html), short-term and long-term |
-| Who is it allowed to act for? | [AgentCore Identity](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html), access and credentials for agents |
-| What did it do, and why? | [AgentCore Observability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html), traces, metrics and audit logs |
-| How does it answer from my documents? | [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html), retrieval augmented generation (RAG) |
-| How do I block harmful content? | [Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html), filters on what goes in and out |
 
 ---
 
@@ -136,6 +39,132 @@ A chatbot answers. An agent decides what to do next, calls tools and finishes th
 | 5 | Securing RDS credentials (coming soon) | Security | KMS, Secrets Manager, RDS, Lambda | 45 min | Intermediate |
 
 See the [AWS hands-on labs index](Hands%20on%20Labs/README.md) for what you build, the tools and what each lab costs.
+
+---
+
+## Learning Path: Watch, Then Build
+
+Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video series](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA) explains the theory; the lab beside it makes you use it.
+
+| Step | Watch | Then build |
+|------|-------|-----------|
+| 1 | [Week 1: IAM and account security](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA) | [Lab 1: IAM users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) |
+| 2 | [Week 4: S3, EBS and EFS storage](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA) | [Lab 2: static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) |
+| 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) |
+| 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
+| 5 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | Lab 5: securing RDS credentials (coming soon) |
+
+The labs run in number order, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
+
+---
+
+## Videos
+
+Every title and thumbnail opens the video. They are free to watch.
+
+### Watch the Video Series (SAA-C03 Exam Prep)
+
+Six free sessions, recorded live by AWS User Group Indore. Read the question beside each thumbnail. If you cannot answer it in one sentence, that is the video to watch next.
+
+<table>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/wkTnMNkhFQc/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 1: IAM and account security"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">Week 1: IAM and account security</a></b> · 74 min<br>One explicit Deny can sink a request that ten policies allow. Do you know why?</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/F8ZDbHkEUS0/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 2: VPC networking: subnets, NAT and security groups"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA">Week 2: VPC networking: subnets, NAT and security groups</a></b> · 66 min<br>What makes a subnet public? Hint: it is not the name.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/BxQ3jcuj8RU/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 3: Transit Gateway, Direct Connect and EC2"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA">Week 3: Transit Gateway, Direct Connect and EC2</a></b> · 77 min<br>Spot, Savings Plans or Reserved: which one is the cheapest right answer?</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/1BiA0fMYKN0/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 4: S3 vs EBS vs EFS storage"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">Week 4: S3 vs EBS vs EFS storage</a></b> · 58 min<br>User uploads, an OS disk, shared files: three needs, three services. Match them.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/PjY-Js7ByrI/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b> · 62 min<br>Multi-AZ or a read replica? One survives an outage, the other scales reads.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/vgCEvdXQ4ZQ/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 6: ECS vs EKS vs Fargate and CloudFormation"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">Week 6: ECS vs EKS vs Fargate and CloudFormation</a></b> · 55 min<br>Small team, no Kubernetes experience, needs containers. ECS or EKS?</td>
+</tr>
+</table>
+
+**Only have a few minutes?** Jump straight to one of these moments:
+
+- [▶ 18:58 in Week 1: implicit deny vs explicit deny](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=1138s)
+- [▶ 21:06 in Week 1: IAM roles and temporary credentials](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=1266s)
+- [▶ 19:00 in Week 4: a live Amazon S3 console demo](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA&t=1140s)
+
+[▶ Play the whole series on YouTube](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA)
+
+### Generative AI on AWS
+
+Solutions architects are now expected to design generative AI workloads too. These three videos take you from "what is Bedrock?" to a working app. The **[Generative AI on AWS section](Generative%20AI%20on%20AWS/README.md)** is the home for this content and grows as new material is added.
+
+<table>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/mqdefault.jpg" width="150" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/mqdefault.jpg" width="150" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/mqdefault.jpg" width="150" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ">Amazon Bedrock for beginners: from first prompt to AI agent</a></b> · 45 min · <i>AWS Developers</i><br>One API call becomes a RAG app, then an agent, in a single sitting.</td>
+</tr>
+</table>
+
+**[Open the Generative AI on AWS learning path →](Generative%20AI%20on%20AWS/README.md)**
+
+### Agentic AI on AWS: Strands Agents, MCP and Amazon Bedrock AgentCore
+
+A chatbot answers. An agent decides what to do next, calls tools and finishes the job. Watch these in order: the first is only 11 minutes long.
+
+<table>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=TD2ihEBkdkY"><img src="https://img.youtube.com/vi/TD2ihEBkdkY/mqdefault.jpg" width="150" alt="Watch on YouTube: Building intelligent agents with Strands: a hands-on guide"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=TD2ihEBkdkY">Building intelligent agents with Strands: a hands-on guide</a></b> · 11 min · <i>AWS Developers</i><br>Start here. The shortest route from nothing to an agent that uses tools.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=CFN8zMaUjls"><img src="https://img.youtube.com/vi/CFN8zMaUjls/mqdefault.jpg" width="150" alt="Watch on YouTube: MCP explained: what everyone should know about Model Context Protocol"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=CFN8zMaUjls">MCP explained: what everyone should know about Model Context Protocol</a></b> · 30 min · <i>Amazon Web Services</i><br>How does an agent plug into your tools without custom code for each one?</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=usFIb9aEd1U"><img src="https://img.youtube.com/vi/usFIb9aEd1U/mqdefault.jpg" width="150" alt="Watch on YouTube: Amazon Bedrock AgentCore: deploy and operate AI agents in minutes"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=usFIb9aEd1U">Amazon Bedrock AgentCore: deploy and operate AI agents in minutes</a></b> · 7 min · <i>Amazon Web Services</i><br>Your agent works on your laptop. What does it still need for production?</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=N7FGbBq1mI4"><img src="https://img.youtube.com/vi/N7FGbBq1mI4/mqdefault.jpg" width="150" alt="Watch on YouTube: Deploy any AI agent to production with Amazon Bedrock AgentCore"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=N7FGbBq1mI4">Deploy any AI agent to production with Amazon Bedrock AgentCore</a></b> · 16 min · <i>AWS Developers</i><br>CrewAI, LangChain or Strands: one way to ship them all.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=j2wYT6jqXZY"><img src="https://img.youtube.com/vi/j2wYT6jqXZY/mqdefault.jpg" width="150" alt="Watch on YouTube: Beginner-friendly Amazon Bedrock AgentCore and Strands Agents tutorial"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=j2wYT6jqXZY">Beginner-friendly Amazon Bedrock AgentCore and Strands Agents tutorial</a></b> · 44 min · <i>AWS Developers</i><br>Build the agent and deploy it, start to finish.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=wzIQDPFQx30"><img src="https://img.youtube.com/vi/wzIQDPFQx30/mqdefault.jpg" width="150" alt="Watch on YouTube: Building your first production-ready AI agent with Amazon Bedrock AgentCore"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=wzIQDPFQx30">Building your first production-ready AI agent with Amazon Bedrock AgentCore</a></b> · 61 min · <i>AWS Events</i><br>A customer support agent gains tools, memory, identity and monitoring, one piece at a time.</td>
+</tr>
+</table>
+
+**Which AWS building block solves which problem?**
+
+| Your question | AWS building block |
+|---|---|
+| How do I write the agent? | [Strands Agents](https://strandsagents.com/), an open source toolkit |
+| Where does it run? | [AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html), serverless hosting for agents and tools |
+| How does it reach my tools and APIs? | [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html), one secure entry point |
+| How does it remember the last conversation? | [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html), short-term and long-term |
+| Who is it allowed to act for? | [AgentCore Identity](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html), access and credentials for agents |
+| What did it do, and why? | [AgentCore Observability](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html), traces, metrics and audit logs |
+| How does it answer from my documents? | [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html), retrieval augmented generation (RAG) |
+| How do I block harmful content? | [Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html), filters on what goes in and out |
 
 ---
 
@@ -196,31 +225,7 @@ All labs follow strict security practices:
 
 ---
 
-## Learning Resources
-
-### Videos: AWS Solutions Architect Associate (SAA-C03) exam prep series
-
-- [Week 1: AWS IAM and account security explained](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA)
-- [Week 2: AWS VPC networking: subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA)
-- [Week 3: AWS Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA)
-- [Week 4: AWS S3 vs EBS vs EFS: storage explained](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA)
-- [Week 5: AWS databases: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA)
-- [Week 6: AWS containers: ECS vs EKS vs Fargate, and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA)
-- [Full playlist](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA)
-
-### Videos: generative and agentic AI on AWS
-
-- [A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security](https://www.youtube.com/watch?v=BY4YlxhSKr8) (BeSA Cloud Academy)
-- [Workshop: building a content summarizer using Amazon Bedrock](https://www.youtube.com/watch?v=6GJMoxCP5L4) (AI for Bharat, Hack2skill)
-- [Amazon Bedrock for beginners: from first prompt to AI agent](https://www.youtube.com/watch?v=FAgmR9VV0GQ) (AWS Developers)
-- [Building intelligent agents with Strands: a hands-on guide](https://www.youtube.com/watch?v=TD2ihEBkdkY) (AWS Developers)
-- [MCP explained: what everyone should know about Model Context Protocol](https://www.youtube.com/watch?v=CFN8zMaUjls) (Amazon Web Services)
-- [Amazon Bedrock AgentCore: deploy and operate AI agents in minutes](https://www.youtube.com/watch?v=usFIb9aEd1U) (Amazon Web Services)
-- [Deploy any AI agent to production with Amazon Bedrock AgentCore](https://www.youtube.com/watch?v=N7FGbBq1mI4) (AWS Developers)
-- [Beginner-friendly Amazon Bedrock AgentCore and Strands Agents tutorial](https://www.youtube.com/watch?v=j2wYT6jqXZY) (AWS Developers)
-- [Building your first production-ready AI agent with Amazon Bedrock AgentCore](https://www.youtube.com/watch?v=wzIQDPFQx30) (AWS Events)
-
-### Reading
+## Recommended Reading
 
 - **Exam Prep:** [How to Prepare for AWS Certified Machine Learning Engineer - Associate?](https://builder.aws.com/content/2nrxvbk0uXPUOUbL75mi5PX0mKn/how-to-prepare-for-aws-certified-machine-learning-engineer-associate)
 - **Security:** [How to Use AWS Security Agent for Automated Vulnerability Detection and Remediation?](https://aws.plainenglish.io/how-to-use-aws-security-agent-for-automated-vulnerability-detection-and-remediation-cfdaef9af5b8)
@@ -248,10 +253,6 @@ No single resource is. Use the labs for hands-on practice beside the video serie
 ### Where should I start with generative and agentic AI on AWS?
 
 Learn Amazon Bedrock first: models, Knowledge Bases and Guardrails. Then build a small agent with Strands Agents and deploy it with Amazon Bedrock AgentCore. The [videos above](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) follow that order.
-
-### Does this cover generative AI on AWS?
-
-Yes. The [Generative AI on AWS section](Generative%20AI%20on%20AWS/README.md) covers Amazon Bedrock, Knowledge Bases, Guardrails and a build-along workshop, and it is where new generative AI content is added.
 
 ### Where can I find an AWS mentor?
 

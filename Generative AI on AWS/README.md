@@ -10,14 +10,20 @@ Click a thumbnail to watch.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/maxresdefault.jpg" width="100%" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a><br><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">▶ A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b><br>50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a><br><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">▶ Workshop: building a content summarizer using Amazon Bedrock</a></b><br>75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
+<td width="160"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/mqdefault.jpg" width="150" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/maxresdefault.jpg" width="100%" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a><br><b><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ">▶ Amazon Bedrock for beginners: from first prompt to AI agent</a></b><br>45 min · <i>AWS Developers</i><br>One API call becomes a RAG app, then an agent, in a single sitting.</td>
-<td width="50%" valign="middle" align="center"><b><a href="../README.md#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore">Next: Agentic AI on AWS →</a></b><br>Six videos on Strands Agents, MCP and Amazon Bedrock AgentCore. The first takes 11 minutes.</td>
+<td width="160"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/mqdefault.jpg" width="150" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
+</tr>
+<tr>
+<td width="160"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/mqdefault.jpg" width="150" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a></td>
+<td><b><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ">Amazon Bedrock for beginners: from first prompt to AI agent</a></b> · 45 min · <i>AWS Developers</i><br>One API call becomes a RAG app, then an agent, in a single sitting.</td>
 </tr>
 </table>
+
+**[Next: Agentic AI on AWS →](../README.md#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore)** Six videos on Strands Agents, MCP and Amazon Bedrock AgentCore. The first takes 11 minutes.
 
 ---
 

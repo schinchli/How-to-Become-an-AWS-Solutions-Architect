@@ -30,7 +30,7 @@ Deploy a complete serverless notes application (KatalystHQ) with one script: a R
 
 ## Watch the Video Series (SAA-C03 Exam Prep)
 
-<p align="center"><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/PjY-Js7ByrI/maxresdefault.jpg" width="640" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">▶ Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b> (62 min)<br>Multi-AZ or a read replica? One survives an outage, the other scales reads.</p>
+<p align="center"><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/PjY-Js7ByrI/maxresdefault.jpg" width="320" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">▶ Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b> (62 min)<br>Multi-AZ or a read replica? One survives an outage, the other scales reads.</p>
 
 The whole series:
 

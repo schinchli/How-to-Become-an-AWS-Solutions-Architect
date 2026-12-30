@@ -30,7 +30,7 @@ Run WordPress in containers on AWS without managing a single server. In this han
 
 ## Watch the Video Series (SAA-C03 Exam Prep)
 
-<p align="center"><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/vgCEvdXQ4ZQ/maxresdefault.jpg" width="640" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 6: ECS vs EKS vs Fargate and CloudFormation"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">▶ Week 6: ECS vs EKS vs Fargate and CloudFormation</a></b> (55 min)<br>Small team, no Kubernetes experience, needs containers. ECS or EKS?</p>
+<p align="center"><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/vgCEvdXQ4ZQ/maxresdefault.jpg" width="320" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 6: ECS vs EKS vs Fargate and CloudFormation"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">▶ Week 6: ECS vs EKS vs Fargate and CloudFormation</a></b> (55 min)<br>Small team, no Kubernetes experience, needs containers. ECS or EKS?</p>
 
 New to subnets and security groups? Watch [▶ Week 2: VPC networking](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA) first, because this lab uses both.
 
