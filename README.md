@@ -12,6 +12,8 @@
 
 ## Learning Path: Watch, Then Build
 
+New here? Read [how to use this path for the SAA-C03 exam, agentic AI architecture and AWS interviews](https://schinchli.github.io/blog/aws-solutions-architect-learning-path/).
+
 Three parts, in order: learn to architect on AWS, add generative AI, then build agents. Each step pairs a video with something to build.
 
 | Part | You learn to | Video | Build |
