@@ -24,7 +24,7 @@ Deploy a serverless, secure, and globally distributed static website on AWS. Thi
 
 ## Watch the Video Series (SAA-C03 Exam Prep)
 
-<p align="center"><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/1BiA0fMYKN0/maxresdefault.jpg" width="320" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 4: S3 vs EBS vs EFS storage"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">▶ Week 4: S3 vs EBS vs EFS storage</a></b> (58 min)<br>User uploads, an OS disk, shared files: three needs, three services. Match them.</p>
+<p align="center"><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/1BiA0fMYKN0/maxresdefault.jpg" width="320" height="180" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 4: S3 vs EBS vs EFS storage"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">▶ Week 4: S3 vs EBS vs EFS storage</a></b> (58 min)<br>User uploads, an OS disk, shared files: three needs, three services. Match them.</p>
 
 The whole series:
 

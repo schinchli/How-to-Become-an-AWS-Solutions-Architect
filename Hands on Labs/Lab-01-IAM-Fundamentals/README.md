@@ -32,7 +32,7 @@ AWS Identity and Access Management (IAM) is the backbone of cloud security—and
 
 ## Watch the Video Series (SAA-C03 Exam Prep)
 
-<p align="center"><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/wkTnMNkhFQc/maxresdefault.jpg" width="320" height="360" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 1: IAM and account security"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">▶ Week 1: IAM and account security</a></b> (74 min)<br>One explicit Deny can sink a request that ten policies allow. Do you know why?</p>
+<p align="center"><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/wkTnMNkhFQc/maxresdefault.jpg" width="320" height="180" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 1: IAM and account security"></a><br><b>Watch before this lab: <a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">▶ Week 1: IAM and account security</a></b> (74 min)<br>One explicit Deny can sink a request that ten policies allow. Do you know why?</p>
 
 The whole series:
 
