@@ -1,0 +1,181 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Lab 3, WordPress on ECS Fargate. One task runs WordPress and MySQL side by side behind an
+  Application Load Balancer. The database password is generated in Secrets Manager.
+  A lab, not production: the database lives in the task, so content is lost when the task stops.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: The VPC to deploy into. The default VPC is fine.
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: At least two public subnets in different Availability Zones.
+
+Resources:
+  # ---------- Network: the internet reaches the load balancer, only the load balancer reaches the task
+  LoadBalancerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from the internet to the load balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP from anywhere }
+
+  TaskSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from the load balancer only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref LoadBalancerSecurityGroup
+          Description: HTTP from the load balancer
+
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      Subnets: !Ref SubnetIds
+      SecurityGroups: [!Ref LoadBalancerSecurityGroup]
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      Protocol: HTTP
+      Port: 80
+      TargetType: ip # Fargate tasks register by IP address, not by instance
+      HealthCheckPath: /
+      HealthCheckIntervalSeconds: 15
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      Matcher: { HttpCode: 200-399 } # a fresh WordPress answers 302 to its install page
+      TargetGroupAttributes:
+        - { Key: deregistration_delay.timeout_seconds, Value: "15" }
+
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - { Type: forward, TargetGroupArn: !Ref TargetGroup }
+
+  # ---------- Secret: nobody types or sees the database password
+  DatabasePassword:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: MySQL root password for the WordPress lab
+      GenerateSecretString: { PasswordLength: 32, ExcludePunctuation: true }
+
+  # ---------- ECS
+  Cluster:
+    Type: AWS::ECS::Cluster
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 7
+
+  # The execution role is what ECS itself uses to pull images, write logs and read the secret.
+  TaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+      Policies:
+        - PolicyName: ReadDatabasePassword
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref DatabasePassword
+
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub "${AWS::StackName}-wordpress"
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc # the task gets its own network interface; containers in it share localhost
+      Cpu: "512"
+      Memory: "1024"
+      ExecutionRoleArn: !GetAtt TaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: wordpress
+          Image: public.ecr.aws/docker/library/wordpress:6-apache
+          Essential: true
+          PortMappings: [{ ContainerPort: 80 }]
+          DependsOn: [{ ContainerName: mysql, Condition: HEALTHY }]
+          Environment:
+            - { Name: WORDPRESS_DB_HOST, Value: "127.0.0.1:3306" }
+            - { Name: WORDPRESS_DB_USER, Value: root }
+            - { Name: WORDPRESS_DB_NAME, Value: wordpress }
+          Secrets:
+            - { Name: WORDPRESS_DB_PASSWORD, ValueFrom: !Ref DatabasePassword }
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: wordpress
+        - Name: mysql
+          Image: public.ecr.aws/docker/library/mysql:8.0
+          Essential: true
+          Environment:
+            - { Name: MYSQL_DATABASE, Value: wordpress }
+          Secrets:
+            - { Name: MYSQL_ROOT_PASSWORD, ValueFrom: !Ref DatabasePassword }
+          HealthCheck:
+            Command: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+            Interval: 10
+            Timeout: 5
+            Retries: 10
+            StartPeriod: 30
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: mysql
+
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: Listener
+    Properties:
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref TaskDefinition
+      DesiredCount: 1
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 120
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: !Ref SubnetIds
+          SecurityGroups: [!Ref TaskSecurityGroup]
+          AssignPublicIp: ENABLED # public subnets have no NAT gateway, so the task needs this to pull its images
+      LoadBalancers:
+        - { ContainerName: wordpress, ContainerPort: 80, TargetGroupArn: !Ref TargetGroup }
+
+Outputs:
+  WordPressUrl:
+    Description: Open this to finish the WordPress install.
+    Value: !Sub "http://${LoadBalancer.DNSName}"
+  ClusterName:
+    Value: !Ref Cluster
+  ServiceName:
+    Value: !GetAtt Service.Name
+  LogGroupName:
+    Value: !Ref LogGroup
