@@ -6,16 +6,16 @@ Learn to design and build generative AI applications on AWS with Amazon Bedrock:
 
 ## Start Here: Amazon Bedrock Videos
 
-Click a thumbnail to watch.
+Click a thumbnail to watch. The small black images are handwritten notes: click one to jump to the moment it was drawn.
 
 <table>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/mqdefault.jpg" width="150" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
+<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?<br><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=300s"><img src="../images/notes/bedrock-agents-insurance-example.jpg" width="110" alt="Handwritten note at 5:00: Agents: insurance example" title="5:00 Agents: insurance example"></a> <a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=1380s"><img src="../images/notes/rag-request-flow.jpg" width="110" alt="Handwritten note at 23:00: How RAG works" title="23:00 How RAG works"></a> <a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=1680s"><img src="../images/notes/knowledge-base-chunking-embeddings.jpg" width="110" alt="Handwritten note at 28:00: Chunking and embeddings" title="28:00 Chunking and embeddings"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/mqdefault.jpg" width="150" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
+<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.<br><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=840s"><img src="../images/notes/bedrock-one-api-many-models.jpg" width="110" alt="Handwritten note at 14:00: One API, many models" title="14:00 One API, many models"></a> <a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=1800s"><img src="../images/notes/rag-restaurant-example.jpg" width="110" alt="Handwritten note at 30:00: RAG: restaurant example" title="30:00 RAG: restaurant example"></a> <a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=2040s"><img src="../images/notes/managed-rag-knowledge-bases.jpg" width="110" alt="Handwritten note at 34:00: Managed RAG" title="34:00 Managed RAG"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/mqdefault.jpg" width="150" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a></td>

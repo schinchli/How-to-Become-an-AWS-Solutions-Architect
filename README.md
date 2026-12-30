@@ -2,11 +2,72 @@
 
 **Learn AWS architecture by deploying it.** Four hands-on labs (IAM, S3 and CloudFront, ECS Fargate, serverless), a free six-part SAA-C03 video course, and a guided start with Amazon Bedrock and agentic AI. Every lab has infrastructure as code, a diagram and cleanup steps.
 
-**Jump to:** [Labs](#available-labs) · [Learning path](#learning-path-watch-then-build) · [SAA-C03 videos](#watch-the-video-series-saa-c03-exam-prep) · [Generative AI videos](#generative-ai-on-aws) · [Agentic AI videos](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) · [FAQ](#frequently-asked-questions)
+**Jump to:** [Learning path](#learning-path-watch-then-build) · [Labs](#available-labs) · [SAA-C03 videos](#watch-the-video-series-saa-c03-exam-prep) · [Generative AI videos](#generative-ai-on-aws) · [Agentic AI videos](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) · [FAQ](#frequently-asked-questions)
 
 [![AWS](https://img.shields.io/badge/AWS-Solutions%20Architecture-FF9900?logo=amazon-aws)](https://aws.amazon.com/architecture/)
 [![Well-Architected](https://img.shields.io/badge/AWS-Well--Architected-blue)](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+---
+
+## Learning Path: Watch, Then Build
+
+Three parts, in order: learn to architect on AWS, add generative AI, then build agents. Each step pairs a video with something to build.
+
+| Part | You learn to | Video | Build |
+|------|--------------|-------|-------|
+| [1. Architecting on AWS](#part-1-architecting-on-aws) | Choose and connect the core AWS services | 6 sessions, about 6.5 hours | 4 labs, about 75 minutes |
+| [2. Generative AI](#part-2-generative-ai-with-amazon-bedrock) | Use foundation models, RAG and guardrails | 3 videos, about 3 hours | A content summarizer |
+| [3. Agentic AI](#part-3-agentic-ai) | Build agents and run them in production | 6 videos, about 3 hours | An agent, deployed |
+
+### Part 1: Architecting on AWS
+
+Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video series](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA) explains the theory; the lab beside it makes you use it.
+
+| Step | Watch | Then build |
+|------|-------|-----------|
+| 1 | [Week 1: IAM and account security](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA) | [Lab 1: IAM users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) |
+| 2 | [Week 4: S3, EBS and EFS storage](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA) | [Lab 2: static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) |
+| 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) |
+| 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
+| 5 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | Lab 5: securing RDS credentials (coming soon) |
+
+The labs run in number order, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
+
+### Part 2: Generative AI with Amazon Bedrock
+
+| Step | Watch | Then build |
+|------|-------|-----------|
+| 6 | [A beginner's guide to Amazon Bedrock](https://www.youtube.com/watch?v=BY4YlxhSKr8) | Review [Lab 1](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md): IAM policies decide who can call a model |
+| 7 | [Workshop: building a content summarizer](https://www.youtube.com/watch?v=6GJMoxCP5L4) | The summarizer, along with the video |
+| 8 | [Amazon Bedrock for beginners: from first prompt to AI agent](https://www.youtube.com/watch?v=FAgmR9VV0GQ) | A RAG app, along with the video. [Lab 4](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) shows the API and Lambda layer to put in front of it |
+
+More detail: [Generative AI on AWS](Generative%20AI%20on%20AWS/README.md).
+
+### Part 3: Agentic AI
+
+| Step | Watch | Then build |
+|------|-------|-----------|
+| 9 | [Building intelligent agents with Strands](https://www.youtube.com/watch?v=TD2ihEBkdkY) | Your first agent that uses tools, along with the video |
+| 10 | [MCP explained](https://www.youtube.com/watch?v=CFN8zMaUjls) | Nothing yet: this one is the concept behind connecting tools |
+| 11 | [AgentCore: deploy and operate agents in minutes](https://www.youtube.com/watch?v=usFIb9aEd1U) and [Deploy any AI agent to production](https://www.youtube.com/watch?v=N7FGbBq1mI4) | Your agent, running on AgentCore |
+| 12 | [AgentCore and Strands Agents tutorial](https://www.youtube.com/watch?v=j2wYT6jqXZY), then [Your first production-ready AI agent](https://www.youtube.com/watch?v=wzIQDPFQx30) | A customer support agent with memory, identity and monitoring |
+
+Parts 2 and 3 are built by following the videos in your own AWS account, where Bedrock and AgentCore usage is billed. This repository does not have its own generative AI lab yet.
+
+---
+
+## Available Labs
+
+| # | Lab | Domain | Services | Duration | Level |
+|---|-----|--------|----------|----------|-------|
+| 1 | [AWS IAM: users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) | Identity | IAM, policy simulator | 10 min | Beginner |
+| 2 | [Static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) | Storage | S3, CloudFront, origin access control | 15 min | Beginner |
+| 3 | [WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) | Containers | ECS, Fargate, ALB, Secrets Manager | 20 min | Intermediate |
+| 4 | [Serverless CRUD app (KatalystHQ)](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) | Serverless | CDK, Lambda, API Gateway, DynamoDB, Cognito, Polly, Translate, CloudFront, WAF | 30 min | Intermediate |
+| 5 | Securing RDS credentials (coming soon) | Security | KMS, Secrets Manager, RDS, Lambda | 45 min | Intermediate |
+
+See the [AWS hands-on labs index](Hands%20on%20Labs/README.md) for what you build, the tools and what each lab costs.
 
 ---
 
@@ -28,39 +89,9 @@ Each lab implements **real-world AWS patterns** aligned with the [AWS Well-Archi
 
 ---
 
-## Available Labs
-
-| # | Lab | Domain | Services | Duration | Level |
-|---|-----|--------|----------|----------|-------|
-| 1 | [AWS IAM: users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) | Identity | IAM, policy simulator | 10 min | Beginner |
-| 2 | [Static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) | Storage | S3, CloudFront, origin access control | 15 min | Beginner |
-| 3 | [WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) | Containers | ECS, Fargate, ALB, Secrets Manager | 20 min | Intermediate |
-| 4 | [Serverless CRUD app (KatalystHQ)](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) | Serverless | CDK, Lambda, API Gateway, DynamoDB, Cognito, Polly, Translate, CloudFront, WAF | 30 min | Intermediate |
-| 5 | Securing RDS credentials (coming soon) | Security | KMS, Secrets Manager, RDS, Lambda | 45 min | Intermediate |
-
-See the [AWS hands-on labs index](Hands%20on%20Labs/README.md) for what you build, the tools and what each lab costs.
-
----
-
-## Learning Path: Watch, Then Build
-
-Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video series](https://www.youtube.com/playlist?list=PLMIo9wW6ySrA) explains the theory; the lab beside it makes you use it.
-
-| Step | Watch | Then build |
-|------|-------|-----------|
-| 1 | [Week 1: IAM and account security](https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA) | [Lab 1: IAM users, policies and least privilege](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md) |
-| 2 | [Week 4: S3, EBS and EFS storage](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA) | [Lab 2: static website on S3 and CloudFront](Hands%20on%20Labs/Lab-02-S3-CloudFront-Static-Website/README.md) |
-| 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) |
-| 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
-| 5 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | Lab 5: securing RDS credentials (coming soon) |
-
-The labs run in number order, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
-
----
-
 ## Videos
 
-Every title and thumbnail opens the video. They are free to watch.
+Every title and thumbnail opens the video. The small black images are handwritten notes from the session: click one to jump to the moment it was drawn.
 
 ### Watch the Video Series (SAA-C03 Exam Prep)
 
@@ -69,27 +100,27 @@ Six free sessions, recorded live by AWS User Group Indore. Read the question bes
 <table>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/wkTnMNkhFQc/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 1: IAM and account security"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">Week 1: IAM and account security</a></b> · 74 min<br>One explicit Deny can sink a request that ten policies allow. Do you know why?</td>
+<td><b><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA">Week 1: IAM and account security</a></b> · 74 min<br>One explicit Deny can sink a request that ten policies allow. Do you know why?<br><a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=960s"><img src="images/notes/iam-least-privilege-matrix.jpg" width="110" alt="Handwritten note at 16:00: Least privilege" title="16:00 Least privilege"></a> <a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=1200s"><img src="images/notes/iam-implicit-vs-explicit-deny.jpg" width="110" alt="Handwritten note at 20:00: Implicit vs explicit deny" title="20:00 Implicit vs explicit deny"></a> <a href="https://www.youtube.com/watch?v=wkTnMNkhFQc&list=PLMIo9wW6ySrA&t=3240s"><img src="images/notes/aws-organizations-scp.jpg" width="110" alt="Handwritten note at 54:00: Organizations and SCPs" title="54:00 Organizations and SCPs"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/F8ZDbHkEUS0/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 2: VPC networking: subnets, NAT and security groups"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA">Week 2: VPC networking: subnets, NAT and security groups</a></b> · 66 min<br>What makes a subnet public? Hint: it is not the name.</td>
+<td><b><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA">Week 2: VPC networking: subnets, NAT and security groups</a></b> · 66 min<br>What makes a subnet public? Hint: it is not the name.<br><a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA&t=1020s"><img src="images/notes/vpc-public-and-private-subnets.jpg" width="110" alt="Handwritten note at 17:00: Public and private subnets" title="17:00 Public and private subnets"></a> <a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA&t=1620s"><img src="images/notes/security-group-vs-nacl.jpg" width="110" alt="Handwritten note at 27:00: Security group vs NACL" title="27:00 Security group vs NACL"></a> <a href="https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA&t=1920s"><img src="images/notes/cidr-block-sizes.jpg" width="110" alt="Handwritten note at 32:00: CIDR block sizes" title="32:00 CIDR block sizes"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/BxQ3jcuj8RU/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 3: Transit Gateway, Direct Connect and EC2"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA">Week 3: Transit Gateway, Direct Connect and EC2</a></b> · 77 min<br>Spot, Savings Plans or Reserved: which one is the cheapest right answer?</td>
+<td><b><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA">Week 3: Transit Gateway, Direct Connect and EC2</a></b> · 77 min<br>Spot, Savings Plans or Reserved: which one is the cheapest right answer?<br><a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA&t=1020s"><img src="images/notes/transit-gateway-hub.jpg" width="110" alt="Handwritten note at 17:00: Transit Gateway" title="17:00 Transit Gateway"></a> <a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA&t=2040s"><img src="images/notes/ec2-scale-out-load-balancer.jpg" width="110" alt="Handwritten note at 34:00: Scaling out EC2" title="34:00 Scaling out EC2"></a> <a href="https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA&t=2880s"><img src="images/notes/ec2-on-demand-spot-savings-plans.jpg" width="110" alt="Handwritten note at 48:00: EC2 pricing options" title="48:00 EC2 pricing options"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/1BiA0fMYKN0/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 4: S3 vs EBS vs EFS storage"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">Week 4: S3 vs EBS vs EFS storage</a></b> · 58 min<br>User uploads, an OS disk, shared files: three needs, three services. Match them.</td>
+<td><b><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA">Week 4: S3 vs EBS vs EFS storage</a></b> · 58 min<br>User uploads, an OS disk, shared files: three needs, three services. Match them.<br><a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA&t=2460s"><img src="images/notes/s3-event-notifications.jpg" width="110" alt="Handwritten note at 41:00: S3 events" title="41:00 S3 events"></a> <a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA&t=2880s"><img src="images/notes/s3-storage-classes.jpg" width="110" alt="Handwritten note at 48:00: S3 storage classes" title="48:00 S3 storage classes"></a> <a href="https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA&t=3480s"><img src="images/notes/ebs-vs-efs-vs-s3.jpg" width="110" alt="Handwritten note at 58:00: EBS vs EFS vs S3" title="58:00 EBS vs EFS vs S3"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/PjY-Js7ByrI/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b> · 62 min<br>Multi-AZ or a read replica? One survives an outage, the other scales reads.</td>
+<td><b><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA">Week 5: Databases: RDS, Aurora, DynamoDB and Multi-AZ</a></b> · 62 min<br>Multi-AZ or a read replica? One survives an outage, the other scales reads.<br><a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA&t=420s"><img src="images/notes/relational-vs-nosql-databases.jpg" width="110" alt="Handwritten note at 7:00: Relational vs NoSQL" title="7:00 Relational vs NoSQL"></a> <a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA&t=660s"><img src="images/notes/graph-and-time-series-databases.jpg" width="110" alt="Handwritten note at 11:00: Graph and time series" title="11:00 Graph and time series"></a> <a href="https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA&t=2400s"><img src="images/notes/read-replicas-vs-bigger-instance.jpg" width="110" alt="Handwritten note at 40:00: Read replicas" title="40:00 Read replicas"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA"><img src="https://img.youtube.com/vi/vgCEvdXQ4ZQ/mqdefault.jpg" width="150" alt="Watch on YouTube: AWS Solutions Architect Associate SAA-C03 exam prep, Week 6: ECS vs EKS vs Fargate and CloudFormation"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">Week 6: ECS vs EKS vs Fargate and CloudFormation</a></b> · 55 min<br>Small team, no Kubernetes experience, needs containers. ECS or EKS?</td>
+<td><b><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA">Week 6: ECS vs EKS vs Fargate and CloudFormation</a></b> · 55 min<br>Small team, no Kubernetes experience, needs containers. ECS or EKS?<br><a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA&t=360s"><img src="images/notes/cloudformation-template.jpg" width="110" alt="Handwritten note at 6:00: CloudFormation templates" title="6:00 CloudFormation templates"></a> <a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA&t=1860s"><img src="images/notes/monolith-to-microservices.jpg" width="110" alt="Handwritten note at 31:00: Monolith to microservices" title="31:00 Monolith to microservices"></a> <a href="https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA&t=2400s"><img src="images/notes/ecr-ecs-eks-fargate.jpg" width="110" alt="Handwritten note at 40:00: ECR, ECS, EKS, Fargate" title="40:00 ECR, ECS, EKS, Fargate"></a></td>
 </tr>
 </table>
 
@@ -108,11 +139,11 @@ Solutions architects are now expected to design generative AI workloads too. The
 <table>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8"><img src="https://img.youtube.com/vi/BY4YlxhSKr8/mqdefault.jpg" width="150" alt="Watch on YouTube: A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?</td>
+<td><b><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8">A beginner's guide to Amazon Bedrock, Knowledge Bases, Guardrails and security</a></b> · 50 min · <i>BeSA Cloud Academy</i><br>How do you make a model answer from your documents instead of guessing?<br><a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=300s"><img src="images/notes/bedrock-agents-insurance-example.jpg" width="110" alt="Handwritten note at 5:00: Agents: insurance example" title="5:00 Agents: insurance example"></a> <a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=1380s"><img src="images/notes/rag-request-flow.jpg" width="110" alt="Handwritten note at 23:00: How RAG works" title="23:00 How RAG works"></a> <a href="https://www.youtube.com/watch?v=BY4YlxhSKr8&t=1680s"><img src="images/notes/knowledge-base-chunking-embeddings.jpg" width="110" alt="Handwritten note at 28:00: Chunking and embeddings" title="28:00 Chunking and embeddings"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4"><img src="https://img.youtube.com/vi/6GJMoxCP5L4/mqdefault.jpg" width="150" alt="Watch on YouTube: Workshop: building a content summarizer using Amazon Bedrock"></a></td>
-<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.</td>
+<td><b><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4">Workshop: building a content summarizer using Amazon Bedrock</a></b> · 75 min · <i>AI for Bharat, Hack2skill</i><br>Led by Shashank Chinchli. Finish it and you have a working prototype to show.<br><a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=840s"><img src="images/notes/bedrock-one-api-many-models.jpg" width="110" alt="Handwritten note at 14:00: One API, many models" title="14:00 One API, many models"></a> <a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=1800s"><img src="images/notes/rag-restaurant-example.jpg" width="110" alt="Handwritten note at 30:00: RAG: restaurant example" title="30:00 RAG: restaurant example"></a> <a href="https://www.youtube.com/watch?v=6GJMoxCP5L4&t=2040s"><img src="images/notes/managed-rag-knowledge-bases.jpg" width="110" alt="Handwritten note at 34:00: Managed RAG" title="34:00 Managed RAG"></a></td>
 </tr>
 <tr>
 <td width="160"><a href="https://www.youtube.com/watch?v=FAgmR9VV0GQ"><img src="https://img.youtube.com/vi/FAgmR9VV0GQ/mqdefault.jpg" width="150" alt="Watch on YouTube: Amazon Bedrock for beginners: from first prompt to AI agent"></a></td>
