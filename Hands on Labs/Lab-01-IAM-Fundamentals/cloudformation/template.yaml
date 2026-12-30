@@ -1,0 +1,73 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Lab 1, IAM Fundamentals. Five IAM users with different permission levels and no credentials:
+  no console password and no access keys. Costs nothing.
+
+Parameters:
+  UserPrefix:
+    Type: String
+    Default: ""
+    AllowedPattern: "^[a-zA-Z0-9_-]*$"
+    Description: Put in front of every user name, for example "demo-" gives demo-user1.
+
+Resources:
+  User1:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "${UserPrefix}user1"
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AmazonS3FullAccess]
+      Tags: [{ Key: Role, Value: S3-Admin }]
+
+  User2:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "${UserPrefix}user2"
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AmazonEC2FullAccess]
+      Tags: [{ Key: Role, Value: EC2-Admin }]
+
+  User3:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "${UserPrefix}user3"
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess]
+      Tags: [{ Key: Role, Value: DynamoDB-Admin }]
+
+  # AdministratorAccess allows everything, billing included. The explicit Deny wins over it.
+  User4:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "${UserPrefix}user4"
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AdministratorAccess]
+      Policies:
+        - PolicyName: DenyBilling
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: DenyBillingAndAccountClosure
+                Effect: Deny
+                Action:
+                  - "billing:*"
+                  - "payments:*"
+                  - "tax:*"
+                  - "invoicing:*"
+                  - "consolidatedbilling:*"
+                  - "purchase-orders:*"
+                  - "ce:*"
+                  - "cur:*"
+                  - "budgets:*"
+                  - "freetier:*"
+                  - "account:CloseAccount"
+                Resource: "*"
+      Tags: [{ Key: Role, Value: Full-Admin }]
+
+  User5:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "${UserPrefix}user5"
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AdministratorAccess]
+      Tags: [{ Key: Role, Value: Super-Admin }]
+
+Outputs:
+  Users:
+    Description: The five users this stack created.
+    Value: !Join [", ", [!Ref User1, !Ref User2, !Ref User3, !Ref User4, !Ref User5]]
