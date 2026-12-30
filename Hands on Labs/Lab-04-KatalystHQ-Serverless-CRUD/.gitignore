@@ -1,0 +1,36 @@
+# CDK
+*.swp
+package-lock.json
+__pycache__
+.pytest_cache
+.venv
+*.egg-info
+cdk.out
+.cdk.staging
+cdk.context.json
+
+# Node
+node_modules
+dist
+build
+.env
+.env.local
+
+# IDE
+.vscode
+.idea
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# AWS
+.aws-sam
+
+# Stack outputs written by deploy.sh
+outputs.json

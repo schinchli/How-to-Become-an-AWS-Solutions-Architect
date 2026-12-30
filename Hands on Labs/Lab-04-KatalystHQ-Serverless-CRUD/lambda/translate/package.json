@@ -1,0 +1,5 @@
+{
+  "name": "translate-lambda",
+  "version": "1.0.0",
+  "description": "Uses only the AWS SDK v3 that the Lambda Node.js runtime already includes."
+}

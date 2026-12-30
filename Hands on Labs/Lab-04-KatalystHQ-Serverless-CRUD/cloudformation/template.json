@@ -1,0 +1,2390 @@
+{
+ "Description": "Serverless To-Do Notes Application with Cognito, S3, CloudFront, WAF, Polly, and Translate",
+ "Resources": {
+  "WebsiteBucket75C24D94": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/WebsiteBucket/Resource"
+   }
+  },
+  "WebsiteBucketPolicyE10E3262": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "WebsiteBucket75C24D94"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:PutBucketPolicy",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "WebsiteBucket75C24D94",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "WebsiteBucket75C24D94",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "s3:GetObject",
+       "Condition": {
+        "StringEquals": {
+         "AWS:SourceArn": {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":cloudfront::",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":distribution/",
+            {
+             "Ref": "Distribution830FAC52"
+            }
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "cloudfront.amazonaws.com"
+       },
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::GetAtt": [
+            "WebsiteBucket75C24D94",
+            "Arn"
+           ]
+          },
+          "/*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/WebsiteBucket/Policy/Resource"
+   }
+  },
+  "WebsiteBucketAutoDeleteObjectsCustomResource8750E461": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "WebsiteBucket75C24D94"
+    }
+   },
+   "DependsOn": [
+    "WebsiteBucketPolicyE10E3262"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/WebsiteBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+     "S3Key": "1d346c249cdb0df07c29ad07b09243786532bdeebde7d6b7bac9d163c30d5e1c.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs26.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "WebsiteBucket75C24D94"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.1d346c249cdb0df07c29ad07b09243786532bdeebde7d6b7bac9d163c30d5e1c",
+    "aws:asset:property": "Code"
+   }
+  },
+  "AudioBucket96BEECBA": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 7,
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/AudioBucket/Resource"
+   }
+  },
+  "AudioBucketPolicy75597578": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "AudioBucket96BEECBA"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:PutBucketPolicy",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AudioBucket96BEECBA",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AudioBucket96BEECBA",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/AudioBucket/Policy/Resource"
+   }
+  },
+  "AudioBucketAutoDeleteObjectsCustomResource299426EB": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "AudioBucket96BEECBA"
+    }
+   },
+   "DependsOn": [
+    "AudioBucketPolicy75597578"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/AudioBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "NotesTableD0D0D2F1": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "userId",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "noteId",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "createdAt",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "GlobalSecondaryIndexes": [
+     {
+      "IndexName": "TimestampIndex",
+      "KeySchema": [
+       {
+        "AttributeName": "userId",
+        "KeyType": "HASH"
+       },
+       {
+        "AttributeName": "createdAt",
+        "KeyType": "RANGE"
+       }
+      ],
+      "Projection": {
+       "ProjectionType": "ALL"
+      }
+     }
+    ],
+    "KeySchema": [
+     {
+      "AttributeName": "userId",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "noteId",
+      "KeyType": "RANGE"
+     }
+    ],
+    "PointInTimeRecoverySpecification": {
+     "PointInTimeRecoveryEnabled": true
+    },
+    "SSESpecification": {
+     "SSEEnabled": true
+    },
+    "StreamSpecification": {
+     "StreamViewType": "NEW_AND_OLD_IMAGES"
+    },
+    "TableName": "TodoNotes"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/NotesTable/Resource"
+   }
+  },
+  "UserPool6BA7E5F2": {
+   "Type": "AWS::Cognito::UserPool",
+   "Properties": {
+    "AccountRecoverySetting": {
+     "RecoveryMechanisms": [
+      {
+       "Name": "verified_email",
+       "Priority": 1
+      }
+     ]
+    },
+    "AdminCreateUserConfig": {
+     "AllowAdminCreateUserOnly": false
+    },
+    "AutoVerifiedAttributes": [
+     "email"
+    ],
+    "EmailVerificationMessage": "The verification code to your new account is {####}",
+    "EmailVerificationSubject": "Verify your new account",
+    "Policies": {
+     "PasswordPolicy": {
+      "MinimumLength": 8,
+      "RequireLowercase": true,
+      "RequireNumbers": true,
+      "RequireSymbols": true,
+      "RequireUppercase": true
+     }
+    },
+    "SmsVerificationMessage": "The verification code to your new account is {####}",
+    "UserPoolName": "TodoNotesUserPool",
+    "UsernameAttributes": [
+     "email"
+    ],
+    "VerificationMessageTemplate": {
+     "DefaultEmailOption": "CONFIRM_WITH_CODE",
+     "EmailMessage": "The verification code to your new account is {####}",
+     "EmailSubject": "Verify your new account",
+     "SmsMessage": "The verification code to your new account is {####}"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/UserPool/Resource"
+   }
+  },
+  "UserPoolWebClient4C9370B0": {
+   "Type": "AWS::Cognito::UserPoolClient",
+   "Properties": {
+    "AllowedOAuthFlows": [
+     "implicit"
+    ],
+    "AllowedOAuthFlowsUserPoolClient": true,
+    "AllowedOAuthScopes": [
+     "openid",
+     "email",
+     "profile"
+    ],
+    "CallbackURLs": [
+     "https://example.com"
+    ],
+    "ExplicitAuthFlows": [
+     "ALLOW_USER_PASSWORD_AUTH",
+     "ALLOW_USER_SRP_AUTH",
+     "ALLOW_REFRESH_TOKEN_AUTH"
+    ],
+    "SupportedIdentityProviders": [
+     "COGNITO"
+    ],
+    "UserPoolId": {
+     "Ref": "UserPool6BA7E5F2"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/UserPool/WebClient/Resource"
+   }
+  },
+  "IdentityPool": {
+   "Type": "AWS::Cognito::IdentityPool",
+   "Properties": {
+    "AllowUnauthenticatedIdentities": false,
+    "CognitoIdentityProviders": [
+     {
+      "ClientId": {
+       "Ref": "UserPoolWebClient4C9370B0"
+      },
+      "ProviderName": {
+       "Fn::GetAtt": [
+        "UserPool6BA7E5F2",
+        "ProviderName"
+       ]
+      }
+     }
+    ],
+    "IdentityPoolName": "TodoNotesIdentityPool"
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/IdentityPool"
+   }
+  },
+  "AuthenticatedRole86104F1A": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRoleWithWebIdentity",
+       "Condition": {
+        "StringEquals": {
+         "cognito-identity.amazonaws.com:aud": {
+          "Ref": "IdentityPool"
+         }
+        },
+        "ForAnyValue:StringLike": {
+         "cognito-identity.amazonaws.com:amr": "authenticated"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": "cognito-identity.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/AuthenticatedRole/Resource"
+   }
+  },
+  "IdentityPoolRoleAttachment": {
+   "Type": "AWS::Cognito::IdentityPoolRoleAttachment",
+   "Properties": {
+    "IdentityPoolId": {
+     "Ref": "IdentityPool"
+    },
+    "Roles": {
+     "authenticated": {
+      "Fn::GetAtt": [
+       "AuthenticatedRole86104F1A",
+       "Arn"
+      ]
+     }
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/IdentityPoolRoleAttachment"
+   }
+  },
+  "CrudLambdaServiceRole0A7C12BE": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/CrudLambda/ServiceRole/Resource"
+   }
+  },
+  "CrudLambdaServiceRoleDefaultPolicy2EA4D54C": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "NotesTableD0D0D2F1",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "NotesTableD0D0D2F1",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "NotesTableD0D0D2F1",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "NotesTableD0D0D2F1",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "CrudLambdaServiceRoleDefaultPolicy2EA4D54C",
+    "Roles": [
+     {
+      "Ref": "CrudLambdaServiceRole0A7C12BE"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/CrudLambda/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "CrudLambdaBCBE6BE4": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+     "S3Key": "2aaee8474504825b62ecc36b4b95184e4125fc539f9170d84f0b6ec591335264.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "NotesTableD0D0D2F1"
+      }
+     }
+    },
+    "FunctionName": "TodoNotes-CRUD",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CrudLambdaServiceRole0A7C12BE",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "CrudLambdaServiceRoleDefaultPolicy2EA4D54C",
+    "CrudLambdaServiceRole0A7C12BE"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/CrudLambda/Resource",
+    "aws:asset:path": "asset.2aaee8474504825b62ecc36b4b95184e4125fc539f9170d84f0b6ec591335264",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "PollyLambdaServiceRoleEEA63C4F": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/PollyLambda/ServiceRole/Resource"
+   }
+  },
+  "PollyLambdaServiceRoleDefaultPolicy81DBEB21": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AudioBucket96BEECBA",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AudioBucket96BEECBA",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "polly:SynthesizeSpeech",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "PollyLambdaServiceRoleDefaultPolicy81DBEB21",
+    "Roles": [
+     {
+      "Ref": "PollyLambdaServiceRoleEEA63C4F"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/PollyLambda/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "PollyLambdaCC0E84BA": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+     "S3Key": "ce26fa32e8beeab08d8e82b8fae07c3833a6cf2fde7c50c354820d1c9f333a87.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AUDIO_BUCKET": {
+       "Ref": "AudioBucket96BEECBA"
+      }
+     }
+    },
+    "FunctionName": "TodoNotes-Polly",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "PollyLambdaServiceRoleEEA63C4F",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 60
+   },
+   "DependsOn": [
+    "PollyLambdaServiceRoleDefaultPolicy81DBEB21",
+    "PollyLambdaServiceRoleEEA63C4F"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/PollyLambda/Resource",
+    "aws:asset:path": "asset.ce26fa32e8beeab08d8e82b8fae07c3833a6cf2fde7c50c354820d1c9f333a87",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "TranslateLambdaServiceRoleDEAA8948": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TranslateLambda/ServiceRole/Resource"
+   }
+  },
+  "TranslateLambdaServiceRoleDefaultPolicy69E650F0": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "translate:TranslateText",
+        "comprehend:DetectDominantLanguage"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "TranslateLambdaServiceRoleDefaultPolicy69E650F0",
+    "Roles": [
+     {
+      "Ref": "TranslateLambdaServiceRoleDEAA8948"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TranslateLambda/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "TranslateLambdaAEB85346": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+     "S3Key": "947d9bd794a45aa12f0ae2918364b844c64934745df095d4c5569a1e525f0190.zip"
+    },
+    "FunctionName": "TodoNotes-Translate",
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "TranslateLambdaServiceRoleDEAA8948",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "TranslateLambdaServiceRoleDefaultPolicy69E650F0",
+    "TranslateLambdaServiceRoleDEAA8948"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TranslateLambda/Resource",
+    "aws:asset:path": "asset.947d9bd794a45aa12f0ae2918364b844c64934745df095d4c5569a1e525f0190",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "TodoNotesApi5CC3496E": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Description": "API for To-Do Notes application",
+    "Name": "TodoNotes API"
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Resource"
+   }
+  },
+  "TodoNotesApiCloudWatchRole12886755": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/CloudWatchRole/Resource"
+   }
+  },
+  "TodoNotesApiAccount600A4A82": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "TodoNotesApiCloudWatchRole12886755",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "TodoNotesApi5CC3496E"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Account"
+   }
+  },
+  "TodoNotesApiDeploymentB2BC0573b53acf847bf5ffe31100662b17631e56": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "API for To-Do Notes application",
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "DependsOn": [
+    "TodoNotesApinotesidaudioOPTIONSE0AE5CFB",
+    "TodoNotesApinotesidaudioPOST38B68933",
+    "TodoNotesApinotesidaudioF4A5C601",
+    "TodoNotesApinotesidDELETEF9518F97",
+    "TodoNotesApinotesidGETED7B89EE",
+    "TodoNotesApinotesidOPTIONS4CC8E90E",
+    "TodoNotesApinotesidPUT7E155F45",
+    "TodoNotesApinotesid6E41D01B",
+    "TodoNotesApinotesidtranslateOPTIONS29776275",
+    "TodoNotesApinotesidtranslatePOST5424DA75",
+    "TodoNotesApinotesidtranslateB0D2A697",
+    "TodoNotesApinotesGET1FC7158B",
+    "TodoNotesApinotesOPTIONSC211B890",
+    "TodoNotesApinotesPOST91957E13",
+    "TodoNotesApinotes30C5F1F0",
+    "TodoNotesApiOPTIONS42AA2802"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "TodoNotesApiDeploymentStageprod532C4625": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "TodoNotesApiDeploymentB2BC0573b53acf847bf5ffe31100662b17631e56"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "TodoNotesApiAccount600A4A82"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/DeploymentStage.prod/Resource"
+   }
+  },
+  "TodoNotesApiOPTIONS42AA2802": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "TodoNotesApi5CC3496E",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/OPTIONS/Resource"
+   }
+  },
+  "TodoNotesApinotes30C5F1F0": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "TodoNotesApi5CC3496E",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "notes",
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/Resource"
+   }
+  },
+  "TodoNotesApinotesOPTIONSC211B890": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodoNotesApinotes30C5F1F0"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/OPTIONS/Resource"
+   }
+  },
+  "TodoNotesApinotesGETApiPermissionTodoNotesStackTodoNotesApi06775ACEGETnotes0C6D4899": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/GET/notes"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/GET/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.GET..notes"
+   }
+  },
+  "TodoNotesApinotesGETApiPermissionTestTodoNotesStackTodoNotesApi06775ACEGETnotes74C6CCF9": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/GET/notes"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/GET/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.GET..notes"
+   }
+  },
+  "TodoNotesApinotesGET1FC7158B": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CrudLambdaBCBE6BE4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotes30C5F1F0"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/GET/Resource"
+   }
+  },
+  "TodoNotesApinotesPOSTApiPermissionTodoNotesStackTodoNotesApi06775ACEPOSTnotes308097EC": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/POST/notes"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/POST/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.POST..notes"
+   }
+  },
+  "TodoNotesApinotesPOSTApiPermissionTestTodoNotesStackTodoNotesApi06775ACEPOSTnotesEF6DC128": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/POST/notes"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/POST/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.POST..notes"
+   }
+  },
+  "TodoNotesApinotesPOST91957E13": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CrudLambdaBCBE6BE4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotes30C5F1F0"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/POST/Resource"
+   }
+  },
+  "TodoNotesApinotesid6E41D01B": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "TodoNotesApinotes30C5F1F0"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/Resource"
+   }
+  },
+  "TodoNotesApinotesidOPTIONS4CC8E90E": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/OPTIONS/Resource"
+   }
+  },
+  "TodoNotesApinotesidGETApiPermissionTodoNotesStackTodoNotesApi06775ACEGETnotesid1AA80516": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/GET/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/GET/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.GET..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidGETApiPermissionTestTodoNotesStackTodoNotesApi06775ACEGETnotesidA3316EFD": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/GET/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/GET/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.GET..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidGETED7B89EE": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CrudLambdaBCBE6BE4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/GET/Resource"
+   }
+  },
+  "TodoNotesApinotesidPUTApiPermissionTodoNotesStackTodoNotesApi06775ACEPUTnotesid6D7F79EF": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/PUT/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/PUT/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.PUT..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidPUTApiPermissionTestTodoNotesStackTodoNotesApi06775ACEPUTnotesid46B6A749": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/PUT/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/PUT/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.PUT..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidPUT7E155F45": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "PUT",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CrudLambdaBCBE6BE4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/PUT/Resource"
+   }
+  },
+  "TodoNotesApinotesidDELETEApiPermissionTodoNotesStackTodoNotesApi06775ACEDELETEnotesidA02F062A": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/DELETE/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/DELETE/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.DELETE..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidDELETEApiPermissionTestTodoNotesStackTodoNotesApi06775ACEDELETEnotesidD1255633": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "CrudLambdaBCBE6BE4",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/DELETE/notes/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/DELETE/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.DELETE..notes.{id}"
+   }
+  },
+  "TodoNotesApinotesidDELETEF9518F97": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "DELETE",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "CrudLambdaBCBE6BE4",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/DELETE/Resource"
+   }
+  },
+  "TodoNotesApinotesidaudioF4A5C601": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "PathPart": "audio",
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/audio/Resource"
+   }
+  },
+  "TodoNotesApinotesidaudioOPTIONSE0AE5CFB": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesidaudioF4A5C601"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/audio/OPTIONS/Resource"
+   }
+  },
+  "TodoNotesApinotesidaudioPOSTApiPermissionTodoNotesStackTodoNotesApi06775ACEPOSTnotesidaudio54538B90": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PollyLambdaCC0E84BA",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/POST/notes/*/audio"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/audio/POST/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.POST..notes.{id}.audio"
+   }
+  },
+  "TodoNotesApinotesidaudioPOSTApiPermissionTestTodoNotesStackTodoNotesApi06775ACEPOSTnotesidaudio34D86215": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PollyLambdaCC0E84BA",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/POST/notes/*/audio"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/audio/POST/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.POST..notes.{id}.audio"
+   }
+  },
+  "TodoNotesApinotesidaudioPOST38B68933": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PollyLambdaCC0E84BA",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesidaudioF4A5C601"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/audio/POST/Resource"
+   }
+  },
+  "TodoNotesApinotesidtranslateB0D2A697": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "TodoNotesApinotesid6E41D01B"
+    },
+    "PathPart": "translate",
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/translate/Resource"
+   }
+  },
+  "TodoNotesApinotesidtranslateOPTIONS29776275": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesidtranslateB0D2A697"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/translate/OPTIONS/Resource"
+   }
+  },
+  "TodoNotesApinotesidtranslatePOSTApiPermissionTodoNotesStackTodoNotesApi06775ACEPOSTnotesidtranslateE60B64EE": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "TranslateLambdaAEB85346",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/",
+       {
+        "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+       },
+       "/POST/notes/*/translate"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/translate/POST/ApiPermission.TodoNotesStackTodoNotesApi06775ACE.POST..notes.{id}.translate"
+   }
+  },
+  "TodoNotesApinotesidtranslatePOSTApiPermissionTestTodoNotesStackTodoNotesApi06775ACEPOSTnotesidtranslateA5BB1461": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "TranslateLambdaAEB85346",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:111122223333:",
+       {
+        "Ref": "TodoNotesApi5CC3496E"
+       },
+       "/test-invoke-stage/POST/notes/*/translate"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/translate/POST/ApiPermission.Test.TodoNotesStackTodoNotesApi06775ACE.POST..notes.{id}.translate"
+   }
+  },
+  "TodoNotesApinotesidtranslatePOST5424DA75": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "AuthorizationType": "COGNITO_USER_POOLS",
+    "AuthorizerId": {
+     "Ref": "CognitoAuthorizerF3215DBC"
+    },
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "TranslateLambdaAEB85346",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "TodoNotesApinotesidtranslateB0D2A697"
+    },
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/TodoNotesApi/Default/notes/{id}/translate/POST/Resource"
+   }
+  },
+  "CognitoAuthorizerF3215DBC": {
+   "Type": "AWS::ApiGateway::Authorizer",
+   "Properties": {
+    "IdentitySource": "method.request.header.Authorization",
+    "Name": "TodoNotesStackCognitoAuthorizer2A2E65C1",
+    "ProviderARNs": [
+     {
+      "Fn::GetAtt": [
+       "UserPool6BA7E5F2",
+       "Arn"
+      ]
+     }
+    ],
+    "RestApiId": {
+     "Ref": "TodoNotesApi5CC3496E"
+    },
+    "Type": "COGNITO_USER_POOLS"
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/CognitoAuthorizer/Resource"
+   }
+  },
+  "WebAcl": {
+   "Type": "AWS::WAFv2::WebACL",
+   "Properties": {
+    "DefaultAction": {
+     "Allow": {}
+    },
+    "Rules": [
+     {
+      "Action": {
+       "Block": {}
+      },
+      "Name": "RateLimitRule",
+      "Priority": 1,
+      "Statement": {
+       "RateBasedStatement": {
+        "AggregateKeyType": "IP",
+        "Limit": 2000
+       }
+      },
+      "VisibilityConfig": {
+       "CloudWatchMetricsEnabled": true,
+       "MetricName": "RateLimitRule",
+       "SampledRequestsEnabled": true
+      }
+     },
+     {
+      "Name": "AWSManagedRulesCommonRuleSet",
+      "OverrideAction": {
+       "None": {}
+      },
+      "Priority": 2,
+      "Statement": {
+       "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesCommonRuleSet",
+        "VendorName": "AWS"
+       }
+      },
+      "VisibilityConfig": {
+       "CloudWatchMetricsEnabled": true,
+       "MetricName": "AWSManagedRulesCommonRuleSet",
+       "SampledRequestsEnabled": true
+      }
+     }
+    ],
+    "Scope": "CLOUDFRONT",
+    "VisibilityConfig": {
+     "CloudWatchMetricsEnabled": true,
+     "MetricName": "TodoNotesWebAcl",
+     "SampledRequestsEnabled": true
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/WebAcl"
+   }
+  },
+  "DistributionOrigin1S3OriginAccessControlEB606076": {
+   "Type": "AWS::CloudFront::OriginAccessControl",
+   "Properties": {
+    "OriginAccessControlConfig": {
+     "Name": "TodoNotesStackDistributionOrigin1S3OriginAccessControl8822DA3A",
+     "OriginAccessControlOriginType": "s3",
+     "SigningBehavior": "always",
+     "SigningProtocol": "sigv4"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/Distribution/Origin1/S3OriginAccessControl/Resource"
+   }
+  },
+  "Distribution830FAC52": {
+   "Type": "AWS::CloudFront::Distribution",
+   "Properties": {
+    "DistributionConfig": {
+     "CustomErrorResponses": [
+      {
+       "ErrorCode": 403,
+       "ResponseCode": 200,
+       "ResponsePagePath": "/index.html"
+      },
+      {
+       "ErrorCode": 404,
+       "ResponseCode": 200,
+       "ResponsePagePath": "/index.html"
+      }
+     ],
+     "DefaultCacheBehavior": {
+      "AllowedMethods": [
+       "GET",
+       "HEAD"
+      ],
+      "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+      "CachedMethods": [
+       "GET",
+       "HEAD"
+      ],
+      "Compress": true,
+      "TargetOriginId": "TodoNotesStackDistributionOrigin1934D8882",
+      "ViewerProtocolPolicy": "redirect-to-https"
+     },
+     "DefaultRootObject": "index.html",
+     "Enabled": true,
+     "HttpVersion": "http2",
+     "IPV6Enabled": true,
+     "Origins": [
+      {
+       "DomainName": {
+        "Fn::GetAtt": [
+         "WebsiteBucket75C24D94",
+         "RegionalDomainName"
+        ]
+       },
+       "Id": "TodoNotesStackDistributionOrigin1934D8882",
+       "OriginAccessControlId": {
+        "Fn::GetAtt": [
+         "DistributionOrigin1S3OriginAccessControlEB606076",
+         "Id"
+        ]
+       },
+       "S3OriginConfig": {
+        "OriginAccessIdentity": ""
+       }
+      }
+     ],
+     "WebACLId": {
+      "Fn::GetAtt": [
+       "WebAcl",
+       "Arn"
+      ]
+     }
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/Distribution/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/6VSQW7bMBB8S3ym2UDuochNkRGgQAIbSYoeiiKgqLW8NkUaXNKuKujvJUUrVtDmEPTE2Z0dcXaojGdfrvn1lTjRXFb7ucKSd09OyD0LrZeOFry79XIPjhUbndCPbtbgL9Szm9lUFufD+EART6O5d2YJChysyh1IR7Oe/Zf6J0vU2iiU7cVTqj/gLAnCpg4a0B809rd49HUrCHpWtVo0pgpRPotSQbQ5gJ5JU2t0hnffCOzaGBW5VzyCQmH47JS6dL5WAaBrR/G0fjQKchdebxtt9QxFw7vYjIPDecktoZ4p0ZSV4N2d19Kh0ZGb4jXYBolC1TNavAgicMTzeDBxwDpkcBJtuAbI5QccbrrAXErjg/ElHJRpm/MOkyqEWA/2EghS462EmCN7ALc1VSTPaGTPl5xxinRMisJfszUWf4MdDLxWPTuJzTHjofkdyry4Z1IZX22s0Y53SyRnsfTD2k+LlcUao3sgKsKATWG/056K+54Vnpxp/m32DbW25ogV2GHbIdKYAur6zaYr7w4+vKY2FfAdfTpmGc8W/PPVjhDnNsSLDfDHdP4BfaC2ttEDAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "TodoNotesStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "TodoNotesApiEndpointD8D8658A": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "TodoNotesApi5CC3496E"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "WebsiteBucketName": {
+   "Description": "S3 bucket for website",
+   "Value": {
+    "Ref": "WebsiteBucket75C24D94"
+   }
+  },
+  "CloudFrontURL": {
+   "Description": "CloudFront distribution URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Fn::GetAtt": [
+        "Distribution830FAC52",
+        "DomainName"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  "DistributionId": {
+   "Description": "CloudFront distribution ID, for cache invalidation",
+   "Value": {
+    "Ref": "Distribution830FAC52"
+   }
+  },
+  "UserPoolId": {
+   "Description": "Cognito User Pool ID",
+   "Value": {
+    "Ref": "UserPool6BA7E5F2"
+   }
+  },
+  "UserPoolClientId": {
+   "Description": "Cognito User Pool Client ID",
+   "Value": {
+    "Ref": "UserPoolWebClient4C9370B0"
+   }
+  },
+  "IdentityPoolId": {
+   "Description": "Cognito Identity Pool ID",
+   "Value": {
+    "Ref": "IdentityPool"
+   }
+  },
+  "ApiEndpoint": {
+   "Description": "API Gateway endpoint",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "TodoNotesApi5CC3496E"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "TodoNotesApiDeploymentStageprod532C4625"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "AudioBucketName": {
+   "Description": "S3 bucket for audio files",
+   "Value": {
+    "Ref": "AudioBucket96BEECBA"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
