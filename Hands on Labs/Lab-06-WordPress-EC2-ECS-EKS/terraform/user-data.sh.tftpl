@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y docker amazon-efs-utils jq
+systemctl enable --now docker
+
+mkdir -p /mnt/wp-content
+echo "${file_system}:/ /mnt/wp-content efs _netdev,tls,accesspoint=${access_point} 0 0" >> /etc/fstab
+for i in {1..20}; do mount /mnt/wp-content && break; sleep 10; done
+mountpoint -q /mnt/wp-content
+
+secret() { aws secretsmanager get-secret-value --region ${region} --secret-id "$1" --query SecretString --output text | jq -r .password; }
+umask 077
+cat > /etc/wordpress.env <<EOF
+WORDPRESS_DB_HOST=${db_host}
+WORDPRESS_DB_NAME=wordpress
+WORDPRESS_DB_USER=wordpress
+WORDPRESS_DB_PASSWORD=$(secret ${db_secret})
+PLATFORM=Amazon EC2
+EOF
+cat >> /etc/wordpress.env <<'EOF'
+WORDPRESS_CONFIG_EXTRA=${config_extra}
+%{ for key, value in salts ~}
+${key}=${value}
+%{ endfor ~}
+EOF
+
+run() { docker run -d --env-file /etc/wordpress.env -v /mnt/wp-content:/var/www/html/wp-content "$@" ${image}; }
+
+# Install before publishing port 80, so nobody else can claim the setup page
+run --name setup
+for i in {1..30}; do docker exec setup test -f /var/www/html/wp-config.php && break; sleep 5; done
+wp() { docker run --rm --user 33:33 --volumes-from setup --env-file /etc/wordpress.env public.ecr.aws/docker/library/wordpress:cli-php8.3 wp "$@"; }
+if ! wp core is-installed; then
+  wp core install --url=http://localhost --title="One WordPress, three platforms" \
+    --admin_user=wpadmin --admin_password="$(secret ${admin_secret})" --admin_email=admin@example.com --skip-email
+fi
+docker exec -u 33 setup mkdir -p /var/www/html/wp-content/mu-plugins
+docker exec -i -u 33 setup tee /var/www/html/wp-content/mu-plugins/platform-banner.php >/dev/null <<'EOF'
+<?php
+// Shows which platform and which container answered the request
+add_action('wp_body_open', function () {
+    printf('<div style="background:#111;color:#fff;padding:14px;text-align:center;font:600 18px sans-serif">Served by %s &middot; container %s</div>',
+        esc_html(getenv('PLATFORM') ?: 'unknown'), esc_html(gethostname()));
+});
+EOF
+docker rm -fv setup
+
+run --name wordpress --restart always -p 80:80
+for i in {1..30}; do curl -fsS -o /dev/null http://localhost/ && exit 0; sleep 5; done
+exit 1

@@ -1,0 +1,16 @@
+# =============================================================================
+# Example Terraform Variables. Everything has a default, so this file is optional.
+# Copy it to terraform.tfvars to change something.
+# =============================================================================
+
+# Set the Region with the AWS_REGION environment variable when you use scripts/deploy.sh
+# region = "ap-south-1"
+
+# Prefix for the names of the resources
+name = "lab6-wordpress"
+
+# Address range of the new network
+vpc_cidr = "10.61.0.0/16"
+
+# Kubernetes version of the EKS cluster
+kubernetes_version = "1.37"
