@@ -1,6 +1,6 @@
 # How to Become an AWS Solutions Architect: Free Hands-On Labs and Learning Path
 
-**Learn AWS architecture by deploying it.** Four hands-on labs (IAM, S3 and CloudFront, ECS Fargate, serverless), a free six-part SAA-C03 video course, and a guided start with Amazon Bedrock and agentic AI. Every lab has infrastructure as code, a diagram and cleanup steps.
+**Learn AWS architecture by deploying it.** Five hands-on labs (IAM, S3 and CloudFront, ECS Fargate, serverless, and one site on EC2, ECS and EKS), a free six-part SAA-C03 video course, and a guided start with Amazon Bedrock and agentic AI. Every lab has infrastructure as code, a diagram and cleanup steps.
 
 **Jump to:** [Learning path](#learning-path-watch-then-build) · [Labs](#available-labs) · [SAA-C03 videos](#watch-the-video-series-saa-c03-exam-prep) · [Generative AI videos](#generative-ai-on-aws) · [Agentic AI videos](#agentic-ai-on-aws-strands-agents-mcp-and-amazon-bedrock-agentcore) · [FAQ](#frequently-asked-questions)
 
@@ -18,7 +18,7 @@ Three parts, in order: learn to architect on AWS, add generative AI, then build 
 
 | Part | You learn to | Video | Build |
 |------|--------------|-------|-------|
-| [1. Architecting on AWS](#part-1-architecting-on-aws) | Choose and connect the core AWS services | 6 sessions, about 6.5 hours | 4 labs, about 75 minutes |
+| [1. Architecting on AWS](#part-1-architecting-on-aws) | Choose and connect the core AWS services | 6 sessions, about 6.5 hours | 5 labs, about 2 hours 15 minutes |
 | [2. Generative AI](#part-2-generative-ai-with-amazon-bedrock) | Use foundation models, RAG and guardrails | 3 videos, about 3 hours | A content summarizer |
 | [3. Agentic AI](#part-3-agentic-ai) | Build agents and run them in production | 6 videos, about 3 hours | An agent, deployed |
 
@@ -33,6 +33,7 @@ Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video se
 | 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) |
 | 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
 | 5 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | Lab 5: securing RDS credentials (coming soon) |
+| 6 | [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 6: WordPress on EC2, ECS Fargate and EKS](Hands%20on%20Labs/Lab-06-WordPress-EC2-ECS-EKS/README.md), with the [EC2 vs ECS vs EKS vs Fargate concept map](Hands%20on%20Labs/Lab-06-WordPress-EC2-ECS-EKS/docs/EC2-VS-ECS-VS-EKS-VS-FARGATE.md) |
 
 The labs run in number order, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
 
@@ -40,9 +41,9 @@ The labs run in number order, which is why the weeks are not in number order her
 
 | Step | Watch | Then build |
 |------|-------|-----------|
-| 6 | [A beginner's guide to Amazon Bedrock](https://www.youtube.com/watch?v=BY4YlxhSKr8) | Review [Lab 1](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md): IAM policies decide who can call a model |
-| 7 | [Workshop: building a content summarizer](https://www.youtube.com/watch?v=6GJMoxCP5L4) | The summarizer, along with the video |
-| 8 | [Amazon Bedrock for beginners: from first prompt to AI agent](https://www.youtube.com/watch?v=FAgmR9VV0GQ) | A RAG app, along with the video. [Lab 4](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) shows the API and Lambda layer to put in front of it |
+| 7 | [A beginner's guide to Amazon Bedrock](https://www.youtube.com/watch?v=BY4YlxhSKr8) | Review [Lab 1](Hands%20on%20Labs/Lab-01-IAM-Fundamentals/README.md): IAM policies decide who can call a model |
+| 8 | [Workshop: building a content summarizer](https://www.youtube.com/watch?v=6GJMoxCP5L4) | The summarizer, along with the video |
+| 9 | [Amazon Bedrock for beginners: from first prompt to AI agent](https://www.youtube.com/watch?v=FAgmR9VV0GQ) | A RAG app, along with the video. [Lab 4](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) shows the API and Lambda layer to put in front of it |
 
 More detail: [Generative AI on AWS](Generative%20AI%20on%20AWS/README.md).
 
@@ -50,10 +51,10 @@ More detail: [Generative AI on AWS](Generative%20AI%20on%20AWS/README.md).
 
 | Step | Watch | Then build |
 |------|-------|-----------|
-| 9 | [Building intelligent agents with Strands](https://www.youtube.com/watch?v=TD2ihEBkdkY) | Your first agent that uses tools, along with the video |
-| 10 | [MCP explained](https://www.youtube.com/watch?v=CFN8zMaUjls) | Nothing yet: this one is the concept behind connecting tools |
-| 11 | [AgentCore: deploy and operate agents in minutes](https://www.youtube.com/watch?v=usFIb9aEd1U) and [Deploy any AI agent to production](https://www.youtube.com/watch?v=N7FGbBq1mI4) | Your agent, running on AgentCore |
-| 12 | [AgentCore and Strands Agents tutorial](https://www.youtube.com/watch?v=j2wYT6jqXZY), then [Your first production-ready AI agent](https://www.youtube.com/watch?v=wzIQDPFQx30) | A customer support agent with memory, identity and monitoring |
+| 10 | [Building intelligent agents with Strands](https://www.youtube.com/watch?v=TD2ihEBkdkY) | Your first agent that uses tools, along with the video |
+| 11 | [MCP explained](https://www.youtube.com/watch?v=CFN8zMaUjls) | Nothing yet: this one is the concept behind connecting tools |
+| 12 | [AgentCore: deploy and operate agents in minutes](https://www.youtube.com/watch?v=usFIb9aEd1U) and [Deploy any AI agent to production](https://www.youtube.com/watch?v=N7FGbBq1mI4) | Your agent, running on AgentCore |
+| 13 | [AgentCore and Strands Agents tutorial](https://www.youtube.com/watch?v=j2wYT6jqXZY), then [Your first production-ready AI agent](https://www.youtube.com/watch?v=wzIQDPFQx30) | A customer support agent with memory, identity and monitoring |
 
 Parts 2 and 3 are built by following the videos in your own AWS account, where Bedrock and AgentCore usage is billed. This repository does not have its own generative AI lab yet.
 
@@ -68,6 +69,9 @@ Parts 2 and 3 are built by following the videos in your own AWS account, where B
 | 3 | [WordPress on ECS Fargate](Hands%20on%20Labs/Lab-03-WordPress-ECS/README.md) | Containers | ECS, Fargate, ALB, Secrets Manager | 20 min | Intermediate |
 | 4 | [Serverless CRUD app (KatalystHQ)](Hands%20on%20Labs/Lab-04-KatalystHQ-Serverless-CRUD/README.md) | Serverless | CDK, Lambda, API Gateway, DynamoDB, Cognito, Polly, Translate, CloudFront, WAF | 30 min | Intermediate |
 | 5 | Securing RDS credentials (coming soon) | Security | KMS, Secrets Manager, RDS, Lambda | 45 min | Intermediate |
+| 6 | [WordPress three ways: EC2, ECS Fargate and EKS](Hands%20on%20Labs/Lab-06-WordPress-EC2-ECS-EKS/README.md) | Compute, containers | EC2, ECS, Fargate, EKS, RDS, EFS, CloudFront, Terraform | 60 min | Advanced |
+
+**Choosing between them?** [EC2 vs ECS vs EKS vs Fargate](Hands%20on%20Labs/Lab-06-WordPress-EC2-ECS-EKS/docs/EC2-VS-ECS-VS-EKS-VS-FARGATE.md) maps every concept side by side, with diagrams and a decision tree.
 
 See the [AWS hands-on labs index](Hands%20on%20Labs/README.md) for what you build, the tools and what each lab costs.
 

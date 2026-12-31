@@ -50,7 +50,7 @@ Ready for agents? Continue with the [Agentic AI on AWS section](../README.md#age
 
 ## New to AWS?
 
-Start with the [Architecting on AWS, Part 1 of the learning path](../README.md#part-1-architecting-on-aws): six SAA-C03 videos paired with four hands-on labs.
+Start with the [Architecting on AWS, Part 1 of the learning path](../README.md#part-1-architecting-on-aws): six SAA-C03 videos paired with five hands-on labs.
 
 ---
 
