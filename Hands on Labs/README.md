@@ -1,6 +1,6 @@
 # AWS Hands-On Labs for Solutions Architects
 
-Four AWS labs you deploy in your own account, check with real commands and delete when you finish. Each has a CloudFormation template or CDK app, an architecture diagram, console screenshots, exercises and a cleanup script. All four were deployed, tested and torn down in December 2026.
+Five AWS labs you deploy in your own account, check with real commands and delete when you finish. Each has a CloudFormation template or CDK app, an architecture diagram, console screenshots, exercises and a cleanup script. All five were deployed, tested and torn down in December 2026.
 
 ---
 
@@ -16,8 +16,11 @@ Four AWS labs you deploy in your own account, check with real commands and delet
 | 2 | [Static website on S3 and CloudFront](Lab-02-S3-CloudFront-Static-Website/README.md) | A private bucket served over HTTPS through origin access control | CloudFormation, Terraform | 15 min | Beginner |
 | 3 | [WordPress on ECS Fargate](Lab-03-WordPress-ECS/README.md) | WordPress and MySQL containers behind a load balancer, password in Secrets Manager | CloudFormation | 20 min | Intermediate |
 | 4 | [Serverless CRUD app (KatalystHQ)](Lab-04-KatalystHQ-Serverless-CRUD/README.md) | React, Cognito, API Gateway, Lambda, DynamoDB, Polly and Translate | AWS CDK | 30 min | Intermediate |
+| 6 | [WordPress on EC2, ECS Fargate and EKS](Lab-06-WordPress-EC2-ECS-EKS/README.md) | One WordPress on three platforms, sharing one database and one file system | CloudFormation, Terraform, kubectl | 60 min | Advanced |
 
-Every lab ends with a cleanup command. Run it: Labs 2, 3 and 4 create resources that cost money while they exist.
+Lab 5, securing RDS credentials, is coming soon. To compare the platforms first, read [EC2 vs ECS vs EKS vs Fargate](Lab-06-WordPress-EC2-ECS-EKS/docs/EC2-VS-ECS-VS-EKS-VS-FARGATE.md).
+
+Every lab ends with a cleanup command. Run it: Labs 2, 3, 4 and 6 create resources that cost money while they exist.
 
 ---
 
@@ -31,8 +34,9 @@ Each week of the [AWS Solutions Architect Associate (SAA-C03) exam prep video se
 | 2 | [Week 4: S3, EBS and EFS storage](https://www.youtube.com/watch?v=1BiA0fMYKN0&list=PLMIo9wW6ySrA) | [Lab 2: static website on S3 and CloudFront](Lab-02-S3-CloudFront-Static-Website/README.md) |
 | 3 | [Week 2: VPC networking, subnets, NAT and security groups](https://www.youtube.com/watch?v=F8ZDbHkEUS0&list=PLMIo9wW6ySrA), [Week 3: Transit Gateway, Direct Connect and EC2](https://www.youtube.com/watch?v=BxQ3jcuj8RU&list=PLMIo9wW6ySrA) and [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 3: WordPress on ECS Fargate](Lab-03-WordPress-ECS/README.md) |
 | 4 | [Week 5: RDS, Aurora, DynamoDB and Multi-AZ](https://www.youtube.com/watch?v=PjY-Js7ByrI&list=PLMIo9wW6ySrA) | [Lab 4: serverless CRUD app](Lab-04-KatalystHQ-Serverless-CRUD/README.md) |
+| 6 | [Week 6: ECS vs EKS vs Fargate and CloudFormation](https://www.youtube.com/watch?v=vgCEvdXQ4ZQ&list=PLMIo9wW6ySrA) | [Lab 6: WordPress on EC2, ECS Fargate and EKS](Lab-06-WordPress-EC2-ECS-EKS/README.md) |
 
-The labs run in the order 1 to 4, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
+The labs run in number order, which is why the weeks are not in number order here. Watching the series straight through from Week 1 to Week 6 first works just as well.
 
 ---
 
@@ -53,6 +57,7 @@ The labs run in the order 1 to 4, which is why the weeks are not in number order
 | Lab 2 | About $0.02 to $0.05 a month for a low-traffic site |
 | Lab 3 | About 5 US cents an hour while it runs, which is about $36 a month if you forget to delete it |
 | Lab 4 | A few cents for an hour of testing, or about $7 a month for the web ACL if left running |
+| Lab 6 | About 35 US cents an hour while it runs, which is about $245 a month if you forget to delete it |
 
 **Note:** Every lab ends with cleanup steps. Run them to avoid ongoing charges.
 

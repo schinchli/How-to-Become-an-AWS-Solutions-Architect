@@ -17,7 +17,7 @@
 
 **In a hurry?** Jump to [Do the Lab](#do-the-lab-10-minutes): one command to deploy with CloudFormation or Terraform, one to check, one to clean up.
 
-**Learning path: Part 1, step 1 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 1 of 6** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|

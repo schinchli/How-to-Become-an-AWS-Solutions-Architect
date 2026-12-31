@@ -19,7 +19,7 @@ Deploy a complete serverless notes application (KatalystHQ) with one script: a R
 - How to keep both S3 buckets private: origin access control for the site, presigned links for the audio
 - How AWS CDK turns about 300 lines of TypeScript into more than 60 CloudFormation resources
 
-**Learning path: Part 1, step 4 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 4 of 6** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|

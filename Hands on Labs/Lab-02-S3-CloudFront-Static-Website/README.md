@@ -9,7 +9,7 @@
 > **Architecting on AWS** - Hands-on Lab Series
 > **Level:** Beginner | **Time:** 15 minutes | **Cost:** ~$0.02-0.05/month
 
-**Learning path: Part 1, step 2 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 2 of 6** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|

@@ -19,7 +19,7 @@ Run WordPress in containers on AWS without managing a single server. In this han
 - How two security groups let the internet reach the load balancer but never the container
 - How ECS injects a Secrets Manager secret into a container, and which IAM role does the reading
 
-**Learning path: Part 1, step 3 of 5** ([see the whole path](../../README.md#learning-path-watch-then-build))
+**Learning path: Part 1, step 3 of 6** ([see the whole path](../../README.md#learning-path-watch-then-build))
 
 | Before this lab | Watch first | After this lab |
 |---|---|---|
@@ -141,6 +141,8 @@ Everything is in the one stack, so deleting it removes the load balancer, the se
 ---
 
 ## Take It Further
+
+[Lab 6](../Lab-06-WordPress-EC2-ECS-EKS/README.md) closes the first four gaps below and runs the same site on EC2 and EKS too.
 
 What a production WordPress on ECS adds, roughly in the order you would add it:
 
