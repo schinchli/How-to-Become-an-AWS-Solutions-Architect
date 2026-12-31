@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Architecture 1 - WordPress on one EC2 instance. Also installs WordPress into the shared database, so deploy it before ECS and EKS.
+Parameters:
+  NetworkStack: {Type: String, Default: wp-network}
+  DataStack: {Type: String, Default: wp-data}
+  Image: {Type: String, Default: "public.ecr.aws/docker/library/wordpress:7.0-php8.3-apache"}
+  # The public SSM parameter always points at the newest Amazon Linux 2023 AMI
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from the internet, no SSH (use Session Manager)
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+  AllowDb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-DbSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !Ref WebSecurityGroup
+  AllowEfs:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-EfsSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 2049
+      ToPort: 2049
+      SourceSecurityGroupId: !Ref WebSecurityGroup
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: ReadWordPressSecrets
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource:
+                  - !ImportValue {"Fn::Sub": "${DataStack}-DbSecretArn"}
+                  - !ImportValue {"Fn::Sub": "${DataStack}-AdminSecretArn"}
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref InstanceRole]}
+  Instance:
+    Type: AWS::EC2::Instance
+    DependsOn: [AllowDb, AllowEfs]
+    # CloudFormation waits here until cfn-signal reports that WordPress really works
+    CreationPolicy:
+      ResourceSignal: {Count: 1, Timeout: PT15M}
+    Properties:
+      InstanceType: t3.small
+      ImageId: !Ref AmiId
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Select [0, !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-PublicSubnets"}]]
+      SecurityGroupIds: [!Ref WebSecurityGroup]
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      BlockDeviceMappings:
+        - {DeviceName: /dev/xvda, Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true}}
+      Tags: [{Key: Name, Value: !Sub "${AWS::StackName}-wordpress"}]
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euo pipefail
+            trap '/opt/aws/bin/cfn-signal -e $? --stack ${AWS::StackName} --resource Instance --region ${AWS::Region}' EXIT
+            dnf install -y docker amazon-efs-utils jq
+            systemctl enable --now docker
+
+            mkdir -p /mnt/wp-content
+            echo "${Fs}:/ /mnt/wp-content efs _netdev,tls,accesspoint=${Ap} 0 0" >> /etc/fstab
+            for i in {1..20}; do mount /mnt/wp-content && break; sleep 10; done
+            mountpoint -q /mnt/wp-content
+
+            secret() { aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id "$1" --query SecretString --output text | jq -r .password; }
+            umask 077
+            cat > /etc/wordpress.env <<EOF
+            WORDPRESS_DB_HOST=${DbHost}
+            WORDPRESS_DB_NAME=wordpress
+            WORDPRESS_DB_USER=wordpress
+            WORDPRESS_DB_PASSWORD=$(secret ${DbSecret})
+            PLATFORM=Amazon EC2
+            EOF
+            cat >> /etc/wordpress.env <<'EOF'
+            WORDPRESS_CONFIG_EXTRA=if(($_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO']??'')==='https')$_SERVER['HTTPS']='on';define('WP_HOME',(isset($_SERVER['HTTPS'])?'https://':'http://').($_SERVER['HTTP_HOST']??'localhost'));define('WP_SITEURL',WP_HOME);define('MYSQL_CLIENT_FLAGS',MYSQLI_CLIENT_SSL|MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT);define('DISALLOW_FILE_MODS',true);
+            EOF
+            # The placeholder makes WordPress keep its login salts in the shared database, so every copy accepts the same cookie
+            for k in AUTH_KEY SECURE_AUTH_KEY LOGGED_IN_KEY NONCE_KEY AUTH_SALT SECURE_AUTH_SALT LOGGED_IN_SALT NONCE_SALT; do
+              echo "WORDPRESS_$k=put your unique phrase here" >> /etc/wordpress.env
+            done
+
+            run() { docker run -d --env-file /etc/wordpress.env -v /mnt/wp-content:/var/www/html/wp-content "$@" ${Image}; }
+
+            # Install before publishing port 80, so nobody else can claim the setup page
+            run --name setup
+            for i in {1..30}; do docker exec setup test -f /var/www/html/wp-config.php && break; sleep 5; done
+            wp() { docker run --rm --user 33:33 --volumes-from setup --env-file /etc/wordpress.env public.ecr.aws/docker/library/wordpress:cli-php8.3 wp "$@"; }
+            if ! wp core is-installed; then
+              wp core install --url=http://localhost --title="One WordPress, three platforms" \
+                --admin_user=wpadmin --admin_password="$(secret ${AdminSecret})" --admin_email=admin@example.com --skip-email
+            fi
+            docker exec -u 33 setup mkdir -p /var/www/html/wp-content/mu-plugins
+            docker exec -i -u 33 setup tee /var/www/html/wp-content/mu-plugins/platform-banner.php >/dev/null <<'EOF'
+            <?php
+            // Shows which platform and which container answered the request
+            add_action('wp_body_open', function () {
+                printf('<div style="background:#111;color:#fff;padding:14px;text-align:center;font:600 18px sans-serif">Served by %s &middot; container %s</div>',
+                    esc_html(getenv('PLATFORM') ?: 'unknown'), esc_html(gethostname()));
+            });
+            EOF
+            docker rm -fv setup
+
+            run --name wordpress --restart always -p 80:80
+            for i in {1..30}; do curl -fsS -o /dev/null http://localhost/ && exit 0; sleep 5; done
+            exit 1
+          - Fs: !ImportValue {"Fn::Sub": "${DataStack}-FileSystemId"}
+            Ap: !ImportValue {"Fn::Sub": "${DataStack}-AccessPointId"}
+            DbHost: !ImportValue {"Fn::Sub": "${DataStack}-DbHost"}
+            DbSecret: !ImportValue {"Fn::Sub": "${DataStack}-DbSecretArn"}
+            AdminSecret: !ImportValue {"Fn::Sub": "${DataStack}-AdminSecretArn"}
+Outputs:
+  Url:
+    Value: !Sub "http://${Instance.PublicDnsName}"

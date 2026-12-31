@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: HTTPS for all three platforms - one CloudFront distribution each, generated with Fn::ForEach.
+Transform: AWS::LanguageExtensions
+Parameters:
+  Ec2Origin: {Type: String}
+  EcsOrigin: {Type: String}
+  EksOrigin: {Type: String}
+Resources:
+  Fn::ForEach::Distributions:
+    - Platform
+    - [Ec2, Ecs, Eks]
+    - "${Platform}Cdn":
+        Type: AWS::CloudFront::Distribution
+        Properties:
+          DistributionConfig:
+            Enabled: true
+            Comment: !Sub "${AWS::StackName} ${Platform}"
+            HttpVersion: http2and3
+            Origins:
+              - Id: wordpress
+                DomainName: {Ref: {"Fn::Sub": "${Platform}Origin"}}
+                CustomOriginConfig: {OriginProtocolPolicy: http-only}
+            DefaultCacheBehavior:
+              TargetOriginId: wordpress
+              ViewerProtocolPolicy: redirect-to-https
+              AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+              Compress: true
+              # Managed policies. No caching, so the platform banner is always live; all viewer headers plus CloudFront-Forwarded-Proto
+              CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+              OriginRequestPolicyId: 33f36d7e-f396-46d9-90e0-52428a34d9dc
+Outputs:
+  Fn::ForEach::Urls:
+    - Platform
+    - [Ec2, Ecs, Eks]
+    - "${Platform}Url":
+        Value: !Join ["", ["https://", {"Fn::GetAtt": [{"Fn::Sub": "${Platform}Cdn"}, DomainName]}]]

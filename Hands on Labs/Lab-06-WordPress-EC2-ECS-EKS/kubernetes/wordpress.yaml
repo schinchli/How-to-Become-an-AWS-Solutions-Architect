@@ -1,0 +1,96 @@
+# ${...} values are filled in by scripts/deploy.sh from the stack or Terraform outputs
+apiVersion: v1
+kind: Namespace
+metadata: {name: wordpress}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata: {name: wp-content}
+spec:
+  capacity: {storage: 5Gi}          # required by Kubernetes, ignored by EFS
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  csi: {driver: efs.csi.aws.com, volumeHandle: "${FILE_SYSTEM_ID}::${ACCESS_POINT_ID}"}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: wp-content, namespace: wordpress}
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: wp-content
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: wordpress, namespace: wordpress}
+data:
+  PLATFORM: Amazon EKS
+  WORDPRESS_DB_HOST: "${DB_HOST}"
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_CONFIG_EXTRA: "if(($_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO']??'')==='https')$_SERVER['HTTPS']='on';define('WP_HOME',(isset($_SERVER['HTTPS'])?'https://':'http://').($_SERVER['HTTP_HOST']??'localhost'));define('WP_SITEURL',WP_HOME);define('MYSQL_CLIENT_FLAGS',MYSQLI_CLIENT_SSL|MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT);define('DISALLOW_FILE_MODS',true);"
+  # Placeholder on purpose: salts then live in the shared database
+  WORDPRESS_AUTH_KEY: put your unique phrase here
+  WORDPRESS_SECURE_AUTH_KEY: put your unique phrase here
+  WORDPRESS_LOGGED_IN_KEY: put your unique phrase here
+  WORDPRESS_NONCE_KEY: put your unique phrase here
+  WORDPRESS_AUTH_SALT: put your unique phrase here
+  WORDPRESS_SECURE_AUTH_SALT: put your unique phrase here
+  WORDPRESS_LOGGED_IN_SALT: put your unique phrase here
+  WORDPRESS_NONCE_SALT: put your unique phrase here
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: wordpress, namespace: wordpress}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: wordpress}}
+  template:
+    metadata: {labels: {app: wordpress}}
+    spec:
+      containers:
+        - name: wordpress
+          image: public.ecr.aws/docker/library/wordpress:7.0-php8.3-apache
+          ports: [{containerPort: 80}]
+          envFrom: [{configMapRef: {name: wordpress}}, {secretRef: {name: wordpress-db}}]
+          resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {memory: 1Gi}}
+          readinessProbe: {httpGet: {path: /wp-includes/images/w-logo-blue.png, port: 80}}
+          livenessProbe: {httpGet: {path: /wp-includes/images/w-logo-blue.png, port: 80}, initialDelaySeconds: 60}
+          volumeMounts: [{name: wp-content, mountPath: /var/www/html/wp-content}]
+      volumes: [{name: wp-content, persistentVolumeClaim: {claimName: wp-content}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: wordpress, namespace: wordpress}
+spec:
+  selector: {app: wordpress}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata: {name: alb}
+spec: {scheme: internet-facing}
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata: {name: alb}
+spec:
+  controller: eks.amazonaws.com/alb
+  parameters: {apiGroup: eks.amazonaws.com, kind: IngressClassParams, name: alb}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wordpress
+  namespace: wordpress
+  annotations:
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /wp-includes/images/w-logo-blue.png
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: wordpress, port: {number: 80}}}}

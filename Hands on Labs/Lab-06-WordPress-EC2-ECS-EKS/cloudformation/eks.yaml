@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Architecture 3 - Amazon EKS cluster in Auto Mode. The WordPress Kubernetes objects are applied with kubectl from wordpress.yaml.
+Parameters:
+  NetworkStack: {Type: String, Default: wp-network}
+  DataStack: {Type: String, Default: wp-data}
+  KubernetesVersion: {Type: String, Default: "1.37"}
+Resources:
+  ClusterRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: eks.amazonaws.com}, Action: [sts:AssumeRole, sts:TagSession]}]
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSClusterPolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSComputePolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSBlockStoragePolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSLoadBalancingPolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSNetworkingPolicy"
+  NodeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSWorkerNodeMinimalPolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
+  Cluster:
+    Type: AWS::EKS::Cluster
+    Properties:
+      Version: !Ref KubernetesVersion
+      RoleArn: !GetAtt ClusterRole.Arn
+      BootstrapSelfManagedAddons: false
+      AccessConfig: {AuthenticationMode: API, BootstrapClusterCreatorAdminPermissions: true}
+      ResourcesVpcConfig:
+        SubnetIds: !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-PublicSubnets"}]
+        EndpointPublicAccess: true
+        EndpointPrivateAccess: true
+      # These three switches together are EKS Auto Mode
+      ComputeConfig: {Enabled: true, NodePools: [system, general-purpose], NodeRoleArn: !GetAtt NodeRole.Arn}
+      KubernetesNetworkConfig: {ElasticLoadBalancing: {Enabled: true}}
+      StorageConfig: {BlockStorage: {Enabled: true}}
+  EfsCsiAddon:
+    Type: AWS::EKS::Addon
+    Properties: {ClusterName: !Ref Cluster, AddonName: aws-efs-csi-driver}
+  AllowDb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-DbSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !GetAtt Cluster.ClusterSecurityGroupId
+  AllowEfs:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-EfsSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 2049
+      ToPort: 2049
+      SourceSecurityGroupId: !GetAtt Cluster.ClusterSecurityGroupId
+Outputs:
+  ClusterName:
+    Value: !Ref Cluster
+  ClusterSecurityGroupId:
+    Value: !GetAtt Cluster.ClusterSecurityGroupId

@@ -1,0 +1,159 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Architecture 2 - WordPress on Amazon ECS with AWS Fargate behind an Application Load Balancer.
+Parameters:
+  NetworkStack: {Type: String, Default: wp-network}
+  DataStack: {Type: String, Default: wp-data}
+  Image: {Type: String, Default: "public.ecr.aws/docker/library/wordpress:7.0-php8.3-apache"}
+  DesiredCount: {Type: Number, Default: 2, MinValue: 1, MaxValue: 4}
+Resources:
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from the internet
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+  TaskSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from the load balancer only
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, SourceSecurityGroupId: !Ref AlbSecurityGroup}
+  AllowDb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-DbSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 3306
+      ToPort: 3306
+      SourceSecurityGroupId: !Ref TaskSecurityGroup
+  AllowEfs:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !ImportValue {"Fn::Sub": "${DataStack}-EfsSecurityGroupId"}
+      IpProtocol: tcp
+      FromPort: 2049
+      ToPort: 2049
+      SourceSecurityGroupId: !Ref TaskSecurityGroup
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Scheme: internet-facing
+      SecurityGroups: [!Ref AlbSecurityGroup]
+      Subnets: !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-PublicSubnets"}]
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+      TargetType: ip
+      Protocol: HTTP
+      Port: 80
+      # Static file: a database problem must not make ECS replace healthy tasks
+      HealthCheckPath: /wp-includes/images/w-logo-blue.png
+      TargetGroupAttributes: [{Key: deregistration_delay.timeout_seconds, Value: "30"}]
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Protocol: HTTP
+      Port: 80
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref TargetGroup}]
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    Properties: {RetentionInDays: 7}
+  # Used by ECS itself: pull the image, write logs, read the secret
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"]
+      Policies:
+        - PolicyName: ReadDbSecret
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !ImportValue {"Fn::Sub": "${DataStack}-DbSecretArn"}
+  Cluster:
+    Type: AWS::ECS::Cluster
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub "${AWS::StackName}-wordpress"
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: "512"
+      Memory: "1024"
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      Volumes:
+        - Name: wp-content
+          EFSVolumeConfiguration:
+            FilesystemId: !ImportValue {"Fn::Sub": "${DataStack}-FileSystemId"}
+            TransitEncryption: ENABLED
+            AuthorizationConfig:
+              AccessPointId: !ImportValue {"Fn::Sub": "${DataStack}-AccessPointId"}
+      ContainerDefinitions:
+        - Name: wordpress
+          Image: !Ref Image
+          Essential: true
+          PortMappings: [{ContainerPort: 80}]
+          MountPoints: [{SourceVolume: wp-content, ContainerPath: /var/www/html/wp-content}]
+          Secrets:
+            - Name: WORDPRESS_DB_PASSWORD
+              ValueFrom: !Sub
+                - "${Arn}:password::"
+                - Arn: !ImportValue {"Fn::Sub": "${DataStack}-DbSecretArn"}
+          Environment:
+            - {Name: PLATFORM, Value: Amazon ECS on AWS Fargate}
+            - {Name: WORDPRESS_DB_HOST, Value: !ImportValue {"Fn::Sub": "${DataStack}-DbHost"}}
+            - {Name: WORDPRESS_DB_NAME, Value: wordpress}
+            - {Name: WORDPRESS_DB_USER, Value: wordpress}
+            - Name: WORDPRESS_CONFIG_EXTRA
+              Value: "if(($_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO']??'')==='https')$_SERVER['HTTPS']='on';define('WP_HOME',(isset($_SERVER['HTTPS'])?'https://':'http://').($_SERVER['HTTP_HOST']??'localhost'));define('WP_SITEURL',WP_HOME);define('MYSQL_CLIENT_FLAGS',MYSQLI_CLIENT_SSL|MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT);define('DISALLOW_FILE_MODS',true);"
+            # Placeholder on purpose: salts then live in the shared database, so any task accepts the login cookie
+            - {Name: WORDPRESS_AUTH_KEY, Value: put your unique phrase here}
+            - {Name: WORDPRESS_SECURE_AUTH_KEY, Value: put your unique phrase here}
+            - {Name: WORDPRESS_LOGGED_IN_KEY, Value: put your unique phrase here}
+            - {Name: WORDPRESS_NONCE_KEY, Value: put your unique phrase here}
+            - {Name: WORDPRESS_AUTH_SALT, Value: put your unique phrase here}
+            - {Name: WORDPRESS_SECURE_AUTH_SALT, Value: put your unique phrase here}
+            - {Name: WORDPRESS_LOGGED_IN_SALT, Value: put your unique phrase here}
+            - {Name: WORDPRESS_NONCE_SALT, Value: put your unique phrase here}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: wordpress
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: [Listener, AllowDb, AllowEfs]
+    Properties:
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref TaskDefinition
+      LaunchType: FARGATE
+      DesiredCount: !Ref DesiredCount
+      HealthCheckGracePeriodSeconds: 180
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          Subnets: !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-PublicSubnets"}]
+          SecurityGroups: [!Ref TaskSecurityGroup]
+      LoadBalancers:
+        - {ContainerName: wordpress, ContainerPort: 80, TargetGroupArn: !Ref TargetGroup}
+Outputs:
+  Url:
+    Value: !Sub "http://${LoadBalancer.DNSName}"
+  ClusterName:
+    Value: !Ref Cluster
+  ServiceName:
+    Value: !GetAtt Service.Name

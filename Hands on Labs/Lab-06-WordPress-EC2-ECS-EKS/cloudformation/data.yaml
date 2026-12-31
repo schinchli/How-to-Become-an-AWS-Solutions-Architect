@@ -1,0 +1,106 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Shared state for WordPress - RDS MySQL for posts, EFS for wp-content, Secrets Manager for credentials.
+Parameters:
+  NetworkStack: {Type: String, Default: wp-network}
+Resources:
+  # Self-managed secret on purpose: the RDS-managed one rotates every 7 days and would break running containers.
+  DbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"wordpress"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+  AdminSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: WordPress admin login
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"wpadmin"}'
+        GenerateStringKey: password
+        PasswordLength: 24
+        ExcludePunctuation: true
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MySQL, opened per platform by each compute stack
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+  EfsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: NFS, opened per platform by each compute stack
+      VpcId: !ImportValue {"Fn::Sub": "${NetworkStack}-VpcId"}
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Isolated data subnets
+      SubnetIds: !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-DataSubnets"}]
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: mysql
+      EngineVersion: "8.4"
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: "20"
+      StorageType: gp3
+      StorageEncrypted: true
+      DBName: wordpress
+      MasterUsername: !Sub "{{resolve:secretsmanager:${DbSecret}:SecretString:username}}"
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DbSecret}:SecretString:password}}"
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [!Ref DbSecurityGroup]
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 1
+  FileSystem:
+    Type: AWS::EFS::FileSystem
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Encrypted: true
+      ThroughputMode: elastic
+  MountTargetA:
+    Type: AWS::EFS::MountTarget
+    Properties:
+      FileSystemId: !Ref FileSystem
+      SubnetId: !Select [0, !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-DataSubnets"}]]
+      SecurityGroups: [!Ref EfsSecurityGroup]
+  MountTargetB:
+    Type: AWS::EFS::MountTarget
+    Properties:
+      FileSystemId: !Ref FileSystem
+      SubnetId: !Select [1, !Split [",", !ImportValue {"Fn::Sub": "${NetworkStack}-DataSubnets"}]]
+      SecurityGroups: [!Ref EfsSecurityGroup]
+  # uid 33 is www-data in the WordPress image
+  AccessPoint:
+    Type: AWS::EFS::AccessPoint
+    Properties:
+      FileSystemId: !Ref FileSystem
+      PosixUser: {Uid: "33", Gid: "33"}
+      RootDirectory:
+        Path: /wp-content
+        CreationInfo: {OwnerUid: "33", OwnerGid: "33", Permissions: "755"}
+Outputs:
+  DbHost:
+    Value: !GetAtt Database.Endpoint.Address
+    Export: {Name: !Sub "${AWS::StackName}-DbHost"}
+  DbSecretArn:
+    Value: !Ref DbSecret
+    Export: {Name: !Sub "${AWS::StackName}-DbSecretArn"}
+  AdminSecretArn:
+    Value: !Ref AdminSecret
+    Export: {Name: !Sub "${AWS::StackName}-AdminSecretArn"}
+  DbSecurityGroupId:
+    Value: !Ref DbSecurityGroup
+    Export: {Name: !Sub "${AWS::StackName}-DbSecurityGroupId"}
+  EfsSecurityGroupId:
+    Value: !Ref EfsSecurityGroup
+    Export: {Name: !Sub "${AWS::StackName}-EfsSecurityGroupId"}
+  FileSystemId:
+    Value: !Ref FileSystem
+    Export: {Name: !Sub "${AWS::StackName}-FileSystemId"}
+  AccessPointId:
+    Value: !Ref AccessPoint
+    Export: {Name: !Sub "${AWS::StackName}-AccessPointId"}

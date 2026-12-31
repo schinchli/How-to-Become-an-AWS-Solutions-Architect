@@ -1,0 +1,107 @@
+<p>One WordPress site, one database, three ways to run it on AWS in the Mumbai Region: a single Amazon EC2 instance, Amazon ECS on AWS Fargate, and Amazon EKS. All the code below is from the project that serves this page.</p>
+<p>This copy of the page was served by [served_by]. Open it on another platform and that line changes. The article does not, because all three read the same Amazon RDS database.</p>
+
+<h2>Containers are disposable, so the state moves out</h2>
+<p>WordPress keeps state in two places: posts and users in MySQL, and media, themes and plugins in <code>wp-content</code>. We put the first in Amazon RDS and the second in Amazon EFS. Any container on any platform can then stop without losing anything.</p>
+<p>The database password never appears in a template. CloudFormation asks Secrets Manager to generate it, then resolves it at deployment time:</p>
+<pre><code>DbSecret:
+  Type: AWS::SecretsManager::Secret
+  Properties:
+    GenerateSecretString:
+      SecretStringTemplate: '{"username":"wordpress"}'
+      GenerateStringKey: password
+      PasswordLength: 32
+      ExcludePunctuation: true
+
+Database:
+  Type: AWS::RDS::DBInstance
+  DeletionPolicy: Snapshot
+  Properties:
+    Engine: mysql
+    StorageEncrypted: true
+    MasterUserPassword: !Sub "{{resolve:secretsmanager:${DbSecret}:SecretString:password}}"</code></pre>
+<p><code>DeletionPolicy: Snapshot</code> means that deleting the stack takes a final snapshot first. Without a policy on a stateful resource, a stack deletion can be a data deletion.</p>
+
+<h2>Small stacks, connected by exports</h2>
+<p>The network, the data and each platform are separate stacks, so we can replace a platform without touching the database. The data stack exports its security group ID, and each platform stack imports it and opens only its own path:</p>
+<pre><code>AllowDb:
+  Type: AWS::EC2::SecurityGroupIngress
+  Properties:
+    GroupId: !ImportValue {"Fn::Sub": "${DataStack}-DbSecurityGroupId"}
+    IpProtocol: tcp
+    FromPort: 3306
+    ToPort: 3306
+    SourceSecurityGroupId: !Ref TaskSecurityGroup</code></pre>
+<p>The source is a security group, not an IP range. Tasks come and go with new addresses, and the rule still holds. The trade-off is that CloudFormation refuses to change or delete an export while another stack imports it.</p>
+
+<h2>Amazon EC2: you own the server</h2>
+<p>User data installs Docker, mounts EFS and starts the container. An instance that is running is not the same as an application that works, so the stack waits for a signal:</p>
+<pre><code>Instance:
+  Type: AWS::EC2::Instance
+  CreationPolicy:
+    ResourceSignal: {Count: 1, Timeout: PT15M}</code></pre>
+<p>The script calls <code>cfn-signal</code> only after WordPress answers over HTTP. If it never does, CloudFormation rolls the stack back. This is the simplest and cheapest option here, and it has one instance in one Availability Zone. If it stops, the site stops.</p>
+
+<h2>Amazon ECS on Fargate: you own the task</h2>
+<p>There is no server in this template. A task definition describes the container, and a service keeps two copies running behind a load balancer:</p>
+<pre><code>Service:
+  Type: AWS::ECS::Service
+  Properties:
+    LaunchType: FARGATE
+    DesiredCount: 2
+    DeploymentConfiguration:
+      MinimumHealthyPercent: 100
+      MaximumPercent: 200
+      DeploymentCircuitBreaker: {Enable: true, Rollback: true}</code></pre>
+<p>Stop a task and ECS starts another. Ship an image that cannot start, and the circuit breaker returns to the last working version. Two roles are easy to confuse: the <em>execution role</em> lets ECS pull the image and read the secret, and the <em>task role</em> is what your code uses to call AWS.</p>
+
+<h2>Amazon EKS: you own the Kubernetes objects</h2>
+<p>CloudFormation creates the cluster. In Auto Mode, AWS also runs the nodes, load balancing and block storage:</p>
+<pre><code>ComputeConfig: {Enabled: true, NodePools: [system, general-purpose], NodeRoleArn: !GetAtt NodeRole.Arn}
+KubernetesNetworkConfig: {ElasticLoadBalancing: {Enabled: true}}
+StorageConfig: {BlockStorage: {Enabled: true}}</code></pre>
+<p>WordPress itself is described in Kubernetes YAML and applied with <code>kubectl</code>. CloudFormation does not manage objects inside the cluster by default, so that is a second tool and a second lifecycle:</p>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata: {name: wordpress, namespace: wordpress}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: wordpress}}</code></pre>
+<p>A Deployment plays the role of the ECS service, a Pod the role of the task, and an Ingress creates the load balancer.</p>
+
+<h2>The bug that appears only with two copies</h2>
+<p>The WordPress image generates random login salts for each container. With one container, nobody notices. With two behind a load balancer, you sign in on one and the other rejects your cookie. The salts must be shared. If they are left at the WordPress placeholder, WordPress generates them once and stores them in the database:</p>
+<pre><code>- {Name: WORDPRESS_AUTH_KEY, Value: put your unique phrase here}</code></pre>
+
+<h2>Reading the AWS News Blog with WordPress core</h2>
+<p>The home page lists the five latest AWS News Blog posts. WordPress already includes a feed parser, so this takes a few lines and no third-party plugin:</p>
+<pre><code>$feed = fetch_feed('https://aws.amazon.com/blogs/aws/feed/');
+if (is_wp_error($feed)) {
+    return '&lt;p&gt;The AWS News Blog feed is not reachable right now.&lt;/p&gt;';
+}
+foreach ($feed-&gt;get_items(0, 5) as $item) {
+    $items .= sprintf('&lt;li&gt;&lt;a href="%s"&gt;%s&lt;/a&gt;&lt;/li&gt;',
+        esc_url($item-&gt;get_permalink()), esc_html($item-&gt;get_title()));
+}</code></pre>
+<p>The parsed feed is cached in the database for an hour, so one platform fetches it and the other two reuse it. Titles and links come from outside, so both are escaped.</p>
+
+<h2>HTTPS once, for three platforms</h2>
+<p>Current versions of Chrome may refuse plain HTTP sites, so CloudFront gives each platform an HTTPS address. <code>Fn::ForEach</code> writes the distribution once and creates it three times:</p>
+<pre><code>Transform: AWS::LanguageExtensions
+Resources:
+  Fn::ForEach::Distributions:
+    - Platform
+    - [Ec2, Ecs, Eks]
+    - "${Platform}Cdn":
+        Type: AWS::CloudFront::Distribution</code></pre>
+
+<h2>Which one should you choose?</h2>
+<ul>
+<li><strong>EC2</strong> when one server is enough, or you need full control of the operating system.</li>
+<li><strong>ECS on Fargate</strong> when you want containers on AWS with the least to operate. For a site like this one, it is our default.</li>
+<li><strong>EKS</strong> when you need Kubernetes itself: its API, its ecosystem, or the same platform across several environments.</li>
+</ul>
+<p>Fargate is not a third orchestrator. It is compute that ECS or EKS can use so that you do not manage instances. Prefer instances when you need GPUs, privileged containers or daemon agents, or when steady, well-packed load makes them cheaper.</p>
+
+<h2>What we would change for production</h2>
+<p>This is a teaching build. For production, encrypt traffic from CloudFront to the origins and block direct access to them, move compute into private subnets, run the database across Availability Zones, and cache static files at the edge.</p>
